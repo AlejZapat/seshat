@@ -1,0 +1,107 @@
+<!--
+    Vista Red del módulo Activos (vista `network`), en tres bloques a todo el
+    ancho: las líneas, con su norma de diseño y sus zonas climáticas; el mapa
+    con las líneas y subestaciones; y, al elegir una línea, sus estructuras
+    con su progresiva y su vano adelante, calculados desde las coordenadas, y
+    el botón «Ver torre» de cada una, que abre el modal con la torre instalada
+    en 3D Solid, solo de lectura (al final de este archivo).
+    Es transversal a todos los activos, no de una iniciativa: encima de todo,
+    su barra de una sola entrada (`NETWORK_MENU`).
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head>
+    ni <body>, y sin <script>: la lógica vive en
+    src/views-init/assets/network.js (los datos, en
+    src/utilities/network-repository.js; el cálculo, en
+    src/utilities/network-geometry.js).
+-->
+<nav id="initiative-menu" aria-label="Vista Red" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line"></nav>
+
+<div id="network-error" class="alert alert-danger" role="alert" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    <div id="network-error-text"></div>
+</div>
+
+<section id="network-view" aria-labelledby="network-heading" class="flex flex-col gap-4" hidden>
+    <h2 id="network-heading" class="sr-only">Red</h2>
+
+    <!-- Líneas de la red: elegir una la destaca en el mapa y lista sus estructuras -->
+    <div class="overflow-auto card max-h-112">
+        <table class="min-w-full text-sm">
+            <caption class="sr-only">Líneas de la red</caption>
+            <thead class="sticky top-0 z-10 bg-card">
+                <tr class="border-b border-border text-xs font-medium text-muted-foreground-1">
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium min-w-44">Línea</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium">Tensión (kV)</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium">Circuitos</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium" title="Norma con que se diseñó la línea">Norma de diseño</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium" title="Zonas climáticas de la norma asignadas a sus estructuras">Zonas climáticas</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Suma de los vanos, calculada desde las coordenadas">Largo (km)</th>
+                    <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Sin contar los marcos de línea">Estructuras</th>
+                </tr>
+            </thead>
+            <tbody id="network-lines"></tbody>
+        </table>
+    </div>
+
+    <!-- Mapa: trazado de las líneas, subestaciones y, de la línea elegida, sus estructuras -->
+    <div class="card overflow-hidden h-96 lg:h-112">
+        <div id="network-map" class="size-full" role="region" aria-label="Mapa de la red"></div>
+    </div>
+
+    <!-- Estructuras de la línea elegida -->
+    <div class="flex flex-col gap-2">
+        <p id="network-structures-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <div id="network-structures-table" class="overflow-auto card max-h-112" hidden>
+            <table class="min-w-full text-sm">
+                <caption class="sr-only">Estructuras de la línea elegida</caption>
+                <thead class="sticky top-0 z-10 bg-card">
+                    <tr class="border-b border-border text-xs font-medium text-muted-foreground-1">
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium">Estructura</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium">Clase</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium" title="Tipo de diseño de la estructura">Tipo</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Altura total de la estructura">Altura (m)</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Cota del terreno">Cota (m s. n. m.)</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-start font-medium" title="Zona climática de diseño">Zona climática</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Distancia acumulada desde el inicio de la línea, calculada desde las coordenadas">Progresiva (km)</th>
+                        <th scope="col" class="px-3 py-2.5 whitespace-nowrap text-end font-medium" title="Distancia a la estructura siguiente, calculada desde las coordenadas">Vano adelante (m)</th>
+                        <th scope="col" class="px-3 py-2.5 text-end font-medium"><span class="sr-only">Torre</span></th>
+                    </tr>
+                </thead>
+                <tbody id="network-structures"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Modal Preline — Ver torre: la torre instalada en una estructura, en 3D Solid, solo de lectura -->
+<div id="tower-modal"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="tower-modal-title">
+    <div class="dialog-xl max-sm:m-0">
+        <div class="dialog max-h-[calc(100dvh-1.5rem)] max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none">
+
+            <div class="dialog-header">
+                <h2 id="tower-modal-title" class="dialog-title">Torre</h2>
+                <button type="button"
+                        class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#tower-modal">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <div class="dialog-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto text-sm">
+
+                <!-- Ficha de la instalación: solo de lectura -->
+                <dl id="tower-facts" class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5"></dl>
+
+                <p id="tower-status" class="text-muted-foreground-1" role="status" hidden></p>
+
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <p id="tower-hint" class="text-xs text-muted-foreground-1" hidden>Arrastra para girar; la rueda del ratón acerca y aleja. Con el teclado: flechas para girar e inclinar, + y − para el zoom, Inicio o 0 restablecen la vista.</p>
+                    <div id="tower-controls" hidden></div>
+                </div>
+
+                <div id="tower-viewport" class="h-[60dvh] min-h-72 shrink-0 select-none overflow-auto rounded-card border border-border p-2" role="region" aria-label="Torre en 3D" hidden></div>
+            </div>
+        </div>
+    </div>
+</div>
