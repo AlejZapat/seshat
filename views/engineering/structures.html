@@ -1,0 +1,286 @@
+<!--
+    Vista «Estructuras» del módulo Ingeniería (biblioteca): la tabla de los diseños (DS), con su búsqueda y sus
+    filtros, y, a pantalla completa, el modal del diseño elegido con su dibujo y su ficha. Fragmento inyectado en
+    #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/structures.js (la tabla, en src/utilities/structures-master.js; los datos, en
+    src/utilities/structures-repository.js). El modal está en la vista, y no se arma desde JavaScript, para que
+    Preline lo registre al inyectarla.
+-->
+<header class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div class="space-y-1">
+        <h1 class="text-2xl font-semibold text-foreground">Estructuras</h1>
+        <p class="text-muted-foreground-2">Diseños de torres de 220 y 500 kV: modelo, ficha y avance de montaje.</p>
+    </div>
+    <div id="structures-help"></div>
+</header>
+
+<div id="structures-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="structures-error-text"></p>
+        <button type="button" id="structures-retry" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="structures-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p id="structures-loading-text" class="text-sm text-muted-foreground-1">Cargando estructuras…</p>
+</div>
+
+<div id="structures-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+    <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+        <span class="material-symbols-outlined" aria-hidden="true">cell_tower</span>
+    </span>
+    <p id="structures-empty-title" class="mt-4 font-medium text-foreground">No hay estructuras registradas</p>
+    <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">El módulo no tiene diseños sembrados.</p>
+</div>
+
+<div id="structures-content" class="space-y-3" hidden>
+    <div class="flex flex-wrap items-center gap-3">
+        <div id="structures-voltage-group" class="segmented max-w-full overflow-x-auto" role="radiogroup" aria-label="Tensión"></div>
+        <input type="search" id="structures-search" class="field field-fit w-72 max-sm:w-full" autocomplete="off"
+               aria-label="Buscar estructura" placeholder="DS, código o nombre">
+        <p id="structures-count" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+    </div>
+
+    <div id="structures-no-results" class="flex flex-col items-start gap-2" hidden>
+        <p>Ninguna estructura coincide con la búsqueda</p>
+        <button type="button" id="structures-clear" class="btn btn-outline btn-sm"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Limpiar filtros</button>
+    </div>
+
+    <div id="structures-table"></div>
+</div>
+
+<!-- Modal Preline a pantalla completa — el diseño elegido: su visor y su ficha -->
+<div id="structures-design"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="structures-design-title">
+    <div class="m-2 h-[calc(100dvh-1rem)] sm:m-4 sm:h-[calc(100dvh-2rem)]">
+        <div class="dialog h-full">
+
+            <div class="dialog-header">
+                <div class="flex min-w-0 items-center gap-3">
+                    <h2 id="structures-design-title" class="dialog-title truncate"></h2>
+                    <span id="structures-status" hidden></span>
+                </div>
+                <button type="button"
+                        class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#structures-design">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <div class="dialog-body flex min-h-0 flex-1 flex-col gap-4 text-sm">
+                <div id="structures-design-error" class="alert alert-danger" role="alert" hidden>
+                    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+                    <p id="structures-design-error-text"></p>
+                </div>
+
+                <div id="structures-viewer" class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]" hidden>
+                    <section id="model" class="panel min-w-0 select-none" aria-labelledby="model-title">
+                        <h2 id="model-title" class="sr-only">Modelo de la estructura</h2>
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3">
+                            <div class="segmented max-w-full overflow-x-auto" role="radiogroup" aria-label="Modelo">
+                                <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                                    <input type="radio" name="structures-model" value="2d-wireframe" class="sr-only" checked>2D Line
+                                </label>
+                                <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                                    <input type="radio" name="structures-model" value="2d-solid" class="sr-only">2D Solid
+                                </label>
+                                <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                                    <input type="radio" name="structures-model" value="3d-wireframe" class="sr-only">3D Line
+                                </label>
+                                <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                                    <input type="radio" name="structures-model" value="3d-solid" class="sr-only">3D Solid
+                                </label>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <div id="structures-zoom"></div>
+                                <div id="structures-camera" class="flex items-center gap-1" role="group" aria-label="Cámara" hidden>
+                                    <button type="button" id="structures-rotate-left" class="btn btn-ghost btn-icon btn-sm" aria-label="Girar a la izquierda" title="Girar a la izquierda">
+                                        <span class="material-symbols-outlined" aria-hidden="true">rotate_left</span>
+                                    </button>
+                                    <button type="button" id="structures-rotate-right" class="btn btn-ghost btn-icon btn-sm" aria-label="Girar a la derecha" title="Girar a la derecha">
+                                        <span class="material-symbols-outlined" aria-hidden="true">rotate_right</span>
+                                    </button>
+                                    <button type="button" id="structures-tilt-up" class="btn btn-ghost btn-icon btn-sm" aria-label="Inclinar hacia arriba" title="Inclinar hacia arriba">
+                                        <span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_up</span>
+                                    </button>
+                                    <button type="button" id="structures-tilt-down" class="btn btn-ghost btn-icon btn-sm" aria-label="Inclinar hacia abajo" title="Inclinar hacia abajo">
+                                        <span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_down</span>
+                                    </button>
+                                    <button type="button" id="structures-camera-reset" class="btn btn-ghost btn-icon btn-sm ms-2" aria-label="Restablecer vista" title="Restablecer vista">
+                                        <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="model-viewport" class="overflow-auto p-2" role="region" aria-label="Dibujo de la estructura"></div>
+                        <div id="structures-camera-foot" class="flex flex-wrap justify-between gap-x-4 gap-y-1 px-3 pt-2 text-xs text-muted-foreground-1" hidden>
+                            <p id="camera-hint">Arrastra para girar. Con el teclado: flechas para girar e inclinar; Inicio restablece. Zoom: Ctrl o ⌘ con la rueda, o + y −.</p>
+                            <p id="structures-camera-reading" class="tabular-nums"></p>
+                        </div>
+                        <p id="structures-announce" class="sr-only" aria-live="polite"></p>
+                        <ul id="structures-legend-wireframe" class="flex flex-wrap gap-x-4 gap-y-1 px-3 py-3 text-xs text-muted-foreground-1" aria-label="Leyenda">
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true"><path class="st-members st-layer-main" d="M1 4h22"/></svg>
+                                Principal
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true"><path class="st-members st-layer-bracing" d="M1 4h22"/></svg>
+                                Arriostramiento
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true"><path class="st-members st-layer-redundant" d="M1 4h22"/></svg>
+                                Redundante
+                            </li>
+                            <li class="flex items-center gap-2" data-legend-guy hidden>
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true"><path class="st-guy" d="M1 4h22"/></svg>
+                                Tirante
+                            </li>
+                        </ul>
+                        <ul id="structures-legend-solid" class="flex flex-wrap gap-x-4 gap-y-1 px-3 py-3 text-xs text-muted-foreground-1" aria-label="Leyenda" hidden>
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true">
+                                    <g class="st-steel st-steel-body"><path class="st-gauge-main" data-gauge="main" d="M2 4h20"/></g>
+                                </svg>
+                                Principal
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true">
+                                    <g class="st-steel st-steel-body"><path class="st-gauge-bracing" data-gauge="bracing" d="M2 4h20"/></g>
+                                </svg>
+                                Arriostramiento
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true">
+                                    <g class="st-steel st-steel-body"><path class="st-gauge-redundant" data-gauge="redundant" d="M2 4h20"/></g>
+                                </svg>
+                                Redundante
+                            </li>
+                            <li class="flex items-center gap-2" data-legend-guy hidden>
+                                <svg class="h-2 w-6" viewBox="0 0 24 8" aria-hidden="true"><path class="st-guy" d="M1 4h22"/></svg>
+                                Tirante
+                            </li>
+                        </ul>
+                    </section>
+
+                    <aside id="config" class="card min-w-0" aria-label="Configuración de la estructura">
+                        <div class="border-b border-border px-4">
+                            <nav class="flex gap-x-5" role="tablist" aria-label="Panel de la estructura" aria-orientation="horizontal">
+                                <button type="button" id="structures-tab-config" class="tab active" role="tab" aria-selected="true"
+                                        aria-controls="structures-panel-config" data-hs-tab="#structures-panel-config">Configuración</button>
+                                <button type="button" id="structures-tab-other" class="tab" role="tab" aria-selected="false"
+                                        aria-controls="structures-panel-other" data-hs-tab="#structures-panel-other">Otros</button>
+                            </nav>
+                        </div>
+
+                        <div id="structures-panel-config" class="divide-y divide-border" role="tabpanel" aria-labelledby="structures-tab-config">
+                            <section class="flex flex-col gap-4 p-4" aria-labelledby="config-settings-title">
+                                <h4 id="config-settings-title" class="text-sm font-semibold text-foreground">Ajustes</h4>
+                                <div>
+                                    <label class="field-label" for="structures-body">Cuerpo</label>
+                                    <select id="structures-body" class="field select-chevron w-full pe-9"></select>
+                                </div>
+                                <div id="structures-legs-field">
+                                    <label class="field-label" for="structures-legs">Extensión de pata</label>
+                                    <select id="structures-legs" class="field select-chevron w-full pe-9"></select>
+                                </div>
+                                <label class="flex items-start gap-3">
+                                    <input type="checkbox" role="switch" id="structures-accessories" class="switch" disabled>
+                                    <span class="flex flex-col text-sm">Accesorios<span class="text-muted-foreground-1">Placas de identificación y señalización. Aún no disponible.</span></span>
+                                </label>
+                                <label class="flex items-start gap-3">
+                                    <input type="checkbox" role="switch" id="structures-protection" class="switch" autocomplete="off" disabled>
+                                    <span class="flex flex-col text-sm">Elementos de protección<span id="structures-protection-hint" class="text-muted-foreground-1">Solo en torres con tirantes.</span></span>
+                                </label>
+                            </section>
+                            <section class="flex flex-col gap-4 p-4" aria-labelledby="config-paint-title">
+                                <h4 id="config-paint-title" class="text-sm font-semibold text-foreground">Pintura</h4>
+                                <p id="structures-paint-unavailable" class="text-sm text-muted-foreground-1" hidden>La pintura va en los modelos «2D Solid» y «3D Solid».</p>
+                                <div>
+                                    <label class="field-label" for="structures-paint-mode">Tipo</label>
+                                    <select id="structures-paint-mode" class="field select-chevron w-full pe-9" autocomplete="off" aria-describedby="structures-paint-unavailable"></select>
+                                </div>
+                                <div id="structures-paint-pattern-field" hidden>
+                                    <label class="field-label" for="structures-paint-pattern">Patrón</label>
+                                    <select id="structures-paint-pattern" class="field select-chevron w-full pe-9" autocomplete="off" aria-describedby="structures-paint-unavailable"></select>
+                                </div>
+                                <div id="structures-paint-color-field" hidden>
+                                    <label class="field-label" for="structures-paint-color">Color</label>
+                                    <select id="structures-paint-color" class="field select-chevron w-full pe-9" autocomplete="off" aria-describedby="structures-paint-unavailable"></select>
+                                </div>
+                                <div id="structures-paint-detail" class="flex flex-col gap-2">
+                                    <p id="structures-paint-summary" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+                                    <ul id="structures-paint-bands" class="divide-y divide-border" aria-label="Franjas de pintura, de arriba hacia abajo"></ul>
+                                </div>
+                            </section>
+                            <section class="flex flex-col gap-3 p-4" aria-labelledby="config-progress-title">
+                                <h4 id="config-progress-title" class="text-sm font-semibold text-foreground">Avance de montaje</h4>
+                                <div>
+                                    <div class="flex items-baseline justify-between">
+                                        <label class="field-label" for="structures-progress">Avance</label>
+                                        <span id="structures-progress-percent" class="text-2xl font-semibold tabular-nums" aria-hidden="true">100 %</span>
+                                    </div>
+                                    <input type="range" id="structures-progress" class="w-full accent-primary" min="0" max="100" value="100" autocomplete="off">
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <p id="structures-pieces" class="text-sm tabular-nums"></p>
+                                    <div class="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                                        <div id="structures-progress-bar" class="h-full bg-primary"></div>
+                                    </div>
+                                </div>
+                                <ul id="structures-progress-sections" class="flex flex-col gap-2" aria-label="Piezas montadas por sección, de abajo hacia arriba"></ul>
+                            </section>
+                            <section class="flex flex-col gap-4 p-4" aria-labelledby="config-view-title">
+                                <h4 id="config-view-title" class="text-sm font-semibold text-foreground">Visualización</h4>
+                                <label class="flex items-start gap-3">
+                                    <input type="checkbox" role="switch" id="structures-colors" class="switch" autocomplete="off">
+                                    <span class="flex flex-col text-sm">Colorear<span id="structures-colors-hint" class="text-muted-foreground-1">Un color por categoría de pieza.</span></span>
+                                </label>
+                                <fieldset>
+                                    <legend class="field-label">Piezas a la vista</legend>
+                                    <div class="flex flex-wrap gap-x-3 gap-y-2 text-xs">
+                                        <label class="flex items-center gap-1.5">
+                                            <input type="checkbox" id="structures-show-main" class="checkbox" autocomplete="off" checked disabled>Principal
+                                        </label>
+                                        <label class="flex items-center gap-1.5">
+                                            <input type="checkbox" id="structures-show-bracing" class="checkbox" autocomplete="off" checked>Arriostramiento
+                                        </label>
+                                        <label class="flex items-center gap-1.5">
+                                            <input type="checkbox" id="structures-show-redundant" class="checkbox" autocomplete="off" checked>Redundante
+                                        </label>
+                                    </div>
+                                </fieldset>
+                            </section>
+                        </div>
+
+                        <div id="structures-panel-other" class="hidden divide-y divide-border" role="tabpanel" aria-labelledby="structures-tab-other">
+                            <section class="flex flex-col gap-2 p-4" aria-labelledby="config-inventory-title">
+                                <h4 id="config-inventory-title" class="text-sm font-semibold text-foreground">Placas, perfiles y fundación</h4>
+                                <div id="structures-inventory" class="flex flex-col gap-2 text-sm"></div>
+                                <p class="text-sm text-muted-foreground-1">Los grosores y el tamaño de las placas son ilustrativos, no medidas reales.</p>
+                            </section>
+                            <section class="flex flex-col gap-2 p-4" aria-labelledby="config-facts-title">
+                                <h4 id="config-facts-title" class="text-sm font-semibold text-foreground">Datos del modelo</h4>
+                                <dl id="structures-model-facts" class="grid gap-y-2 text-sm"></dl>
+                            </section>
+                        </div>
+                    </aside>
+                </div>
+
+                <section id="structures-sheet" class="panel flex flex-col gap-3 p-5" aria-labelledby="structures-sheet-title" hidden>
+                    <h4 id="structures-sheet-title" class="text-sm font-semibold text-foreground">Ficha del diseño</h4>
+                    <div class="flex flex-col gap-4">
+                        <div id="structures-no-model" class="alert alert-info">
+                            <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+                            <p>Modelo no disponible. Este diseño está registrado, pero aún no tiene su modelo dibujado.</p>
+                        </div>
+                        <dl id="structures-facts" class="grid gap-x-4 gap-y-2 text-sm md:grid-cols-2"></dl>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </div>
+</div>

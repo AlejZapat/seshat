@@ -1,0 +1,152 @@
+<!--
+    Vista Tablero de un proyecto (vista `project`, la primera del menú del
+    proyecto; pasos 7a y 7c). Exige `pid` en la URL. Fragmento inyectado en
+    #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin
+    <script>: la lógica vive en src/views-init/projects/project.js (el
+    resumen, el análisis y las curvas, en src/utilities/progress-curves.js;
+    el encabezado y el menú, en src/utilities/project-header.js).
+
+    Dos pestañas (plugin de pestañas de Preline: paneles de una misma
+    página): Resumen, la lámina "El proyecto en una mirada" de la
+    Presentación del Informe Mensual (CA-P-004/F-003), con los hitos; y
+    Análisis, con la tendencia de los hitos.
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<!-- Avance: resumen y análisis en el corte elegido -->
+<div id="project-curves" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <nav class="segmented" aria-label="Tablero" role="tablist" aria-orientation="horizontal">
+            <button type="button" id="project-tab-summary" role="tab" aria-selected="true" aria-controls="project-panel-summary" data-hs-tab="#project-panel-summary"
+                    class="segmented-item active">
+                Resumen
+            </button>
+            <button type="button" id="project-tab-analysis" role="tab" aria-selected="false" aria-controls="project-panel-analysis" data-hs-tab="#project-panel-analysis"
+                    class="segmented-item">
+                Análisis
+            </button>
+        </nav>
+        <div class="text-sm">
+            <label for="project-curves-cut" class="field-label">Corte</label>
+            <select id="project-curves-cut"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+    </div>
+
+    <!-- Resumen: El proyecto en una mirada -->
+    <div id="project-panel-summary" class="space-y-10" role="tabpanel" aria-labelledby="project-tab-summary">
+        <section class="space-y-3" aria-labelledby="project-summary-stats-title">
+            <h2 id="project-summary-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+            <div id="project-summary-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+        <div class="grid grid-cols-1 lg:grid-cols-7 gap-x-4 gap-y-10">
+            <!-- El gráfico ocupa el alto que la grilla le da al panel: ApexCharts mide el 100 % en el padre de
+                 su contenedor, que por eso va fuera del flujo (absolute), para que el gráfico no fije a su vez el
+                 alto del panel -->
+            <section class="min-w-0 lg:col-span-4 flex flex-col gap-3" aria-labelledby="project-summary-curve-title">
+                <h2 id="project-summary-curve-title" class="text-xl font-semibold text-foreground">Curva S</h2>
+                <p id="project-summary-note" class="text-sm text-muted-foreground-2 empty:hidden"></p>
+                <figure class="panel flex flex-1 flex-col p-4">
+                    <div class="relative flex-1 min-h-75"><div id="project-summary-curve" class="absolute inset-0"></div></div>
+                </figure>
+            </section>
+            <section class="min-w-0 lg:col-span-3 flex flex-col gap-3" aria-labelledby="project-dimensions-title">
+                <h2 id="project-dimensions-title" class="text-xl font-semibold text-foreground">Estado por dimensión</h2>
+                <p class="text-sm text-muted-foreground-2">Resumen Ejecutivo del Informe Mensual (CA-P-004/F-002)</p>
+                <div class="panel flex-1">
+                    <ul id="project-dimensions" class="divide-y divide-border text-sm"></ul>
+                </div>
+            </section>
+        </div>
+        <!-- Hitos oficiales, como la lista de la lámina "Programa e hitos" (paso 7d) -->
+        <section class="space-y-3" aria-labelledby="project-milestones-title">
+            <h2 id="project-milestones-title" class="text-xl font-semibold text-foreground">Hitos</h2>
+            <p id="project-milestones-note" class="text-sm text-muted-foreground-2 empty:hidden"></p>
+            <div class="min-w-0 text-sm">
+                <label for="project-operation-milestone" class="field-label">Hito de entrada en operación</label>
+                <select id="project-operation-milestone"
+                        class="field w-auto max-w-full pe-9"></select>
+            </div>
+            <div class="panel">
+                <ol id="project-milestones" class="grid sm:grid-cols-2 xl:grid-cols-3 divide-y sm:divide-y-0 divide-border text-sm"></ol>
+            </div>
+        </section>
+    </div>
+
+    <!-- Análisis -->
+    <div id="project-panel-analysis" class="hidden space-y-10" role="tabpanel" aria-labelledby="project-tab-analysis">
+        <div class="flex flex-wrap items-end gap-4 text-sm">
+            <div class="min-w-0 max-w-full">
+                <label for="project-curves-method" class="field-label">Base de cálculo</label>
+                <select id="project-curves-method"
+                        class="field w-auto max-w-full pe-9"></select>
+            </div>
+            <div class="min-w-0 max-w-full">
+                <label for="project-curves-scale" class="field-label">Escala</label>
+                <select id="project-curves-scale"
+                        class="field w-auto max-w-full pe-9">
+                    <option value="" selected>Automática</option>
+                    <option value="day">Días</option>
+                    <option value="week">Semanas</option>
+                    <option value="month">Meses</option>
+                    <option value="quarter">Trimestres</option>
+                </select>
+            </div>
+            <div class="min-w-0 max-w-full">
+                <label for="project-curves-mode" class="field-label">Curva real</label>
+                <select id="project-curves-mode"
+                        class="field w-auto max-w-full pe-9">
+                    <option value="reported" selected>Según se informó (pesos de cada corte)</option>
+                    <option value="restated">Reexpresada con la revisión del corte</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-x-3 pb-2">
+                <input id="project-curves-envelope" type="checkbox" role="switch" class="switch"
+                       title="Avance con todas las tareas en sus fechas tempranas y con todas en sus fechas tardías">
+                <label for="project-curves-envelope" class="font-medium">Envolvente temprana–tardía</label>
+            </div>
+        </div>
+
+        <p id="project-curves-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+
+        <section class="space-y-3" aria-labelledby="project-indicators-title">
+            <h2 id="project-indicators-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+            <div id="project-indicators" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <section class="space-y-6" aria-labelledby="project-curves-title">
+            <h2 id="project-curves-title" class="text-xl font-semibold text-foreground">Curvas de avance</h2>
+            <div class="space-y-3">
+                <h3 class="text-lg font-medium text-foreground">Avance acumulado</h3>
+                <figure class="panel p-4 text-sm"><div id="project-curves-cumulative"></div></figure>
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-lg font-medium text-foreground">Avance por período</h3>
+                <figure class="panel p-4 text-sm"><div id="project-curves-period"></div></figure>
+                <div id="project-curves-table"></div>
+            </div>
+        </section>
+
+        <!-- Tendencia de los hitos (MTA, paso 7d) -->
+        <section class="space-y-3" aria-labelledby="project-trend-title">
+            <h2 id="project-trend-title" class="text-xl font-semibold text-foreground">Tendencia de los hitos (MTA)</h2>
+            <p id="project-trend-note" class="text-sm text-muted-foreground-2 empty:hidden"></p>
+            <figure class="panel p-4 text-sm"><div id="project-trend-chart"></div></figure>
+            <div id="project-trend-table"></div>
+        </section>
+    </div>
+</div>
+
+<!-- Sin revisiones: el Tablero remite a Revisiones -->
+<div id="project-no-revisions" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></div>
+
+<!-- Datos generales del proyecto -->
+<section id="project-detail" class="mt-10 space-y-3" aria-labelledby="project-detail-heading" hidden>
+    <h2 id="project-detail-heading" class="text-xl font-semibold text-foreground">Datos generales</h2>
+    <div class="panel p-5">
+        <dl id="project-detail-list" class="grid sm:grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm"></dl>
+    </div>
+</section>

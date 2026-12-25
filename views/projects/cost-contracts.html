@@ -1,0 +1,88 @@
+<!--
+    Vista Contratos y Estados de Avance de un proyecto (vista `cost-contracts`,
+    área Costos del menú del proyecto): el registro mínimo de los contratos
+    para el control de los costos. Cada contrato con su lista de precios (las
+    partidas del Apéndice "Cantidades y Precios", cada una con su Cuenta de
+    Control) y sus Estados de Avance (CA-P-013/F-006). Exige `pid` en la URL.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni
+    <body>, y sin <script>: la lógica vive en
+    src/views-init/projects/cost-contracts.js (las reglas, en
+    src/utilities/progress-statements.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="cost-contracts-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="cost-contracts-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <div id="cost-contracts-actions" data-view-actions class="flex items-center gap-2"></div>
+    </div>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="cost-contracts-list-heading">
+        <h2 id="cost-contracts-list-heading" class="text-xl font-semibold text-foreground">Contratos</h2>
+        <div id="cost-contracts-list"></div>
+    </section>
+
+    <div id="cost-contracts-detail" class="space-y-10" hidden>
+        <section class="space-y-3" aria-labelledby="cost-contracts-form-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="cost-contracts-form-heading" class="text-xl font-semibold text-foreground">Contrato</h2>
+                <div id="cost-contracts-form-actions" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+            <form id="cost-contracts-form" class="panel p-5 text-sm" novalidate autocomplete="off">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label for="cost-contracts-code" class="field-label">Código</label>
+                        <input type="text" id="cost-contracts-code" name="code" maxlength="24" required
+                               class="field">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="cost-contracts-name" class="field-label">Nombre</label>
+                        <input type="text" id="cost-contracts-name" name="name" maxlength="96" required
+                               class="field">
+                    </div>
+                    <div>
+                        <label for="cost-contracts-payment" class="field-label">Forma de pago</label>
+                        <select id="cost-contracts-payment" name="paymentType" required
+                                class="field pe-9"></select>
+                    </div>
+                </div>
+                <p id="cost-contracts-form-error" class="mt-3 text-danger-text" role="alert" hidden></p>
+            </form>
+        </section>
+
+        <div id="cost-contracts-saved" class="space-y-10" hidden>
+            <section class="min-w-0 space-y-3" aria-labelledby="cost-contracts-items-heading">
+                <h2 id="cost-contracts-items-heading" class="text-xl font-semibold text-foreground">Lista de precios</h2>
+                <div class="flex flex-wrap items-center gap-3 text-sm">
+                    <div class="flex flex-wrap items-center gap-2 text-sm">
+                        <label for="cost-contracts-account" class="font-medium">Cuenta de Control</label>
+                        <select id="cost-contracts-account"
+                                class="field w-auto max-w-full pe-9"></select>
+                        <span id="cost-contracts-items-actions" class="flex items-center gap-2"></span>
+                    </div>
+                </div>
+                <div class="text-sm">
+                    <p id="cost-contracts-items-note" class="text-muted-foreground-1"></p>
+                    <div id="cost-contracts-items-result" class="mt-3" role="status" hidden></div>
+                </div>
+                <div id="cost-contracts-items"></div>
+            </section>
+
+            <section class="min-w-0 space-y-3" aria-labelledby="cost-contracts-statements-heading">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="cost-contracts-statements-heading" class="text-xl font-semibold text-foreground">Estados de Avance</h2>
+                    <div id="cost-contracts-statements-actions" class="flex items-center gap-2"></div>
+                </div>
+                <div id="cost-contracts-pending" class="panel p-5 text-sm" role="status" hidden></div>
+                <div id="cost-contracts-statements"></div>
+            </section>
+        </div>
+    </div>
+
+    <input type="file" id="cost-contracts-list-file" accept=".xlsx" class="hidden" aria-label="Libro de la lista de precios del contrato">
+    <input type="file" id="cost-contracts-statement-file" accept=".xlsx" class="hidden" aria-label="Libro del Estado de Avance">
+</div>

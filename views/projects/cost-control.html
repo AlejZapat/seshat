@@ -1,0 +1,66 @@
+<!--
+    Vista Control mensual de un proyecto (vista `cost-control`, área Costos del
+    menú del proyecto): el control de los costos en un corte de avance, por
+    Cuenta de Control, con el Resumen y las dos tablas por Cuenta de Control del
+    Informe de Control de Costos (CA-P-013/F-003). Exige `pid` en la URL.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni
+    <body>, y sin <script>: la lógica vive en
+    src/views-init/projects/cost-control.js (las reglas, en
+    src/utilities/cost-control.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="cost-control-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></div>
+
+<div id="cost-control-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end gap-4 text-sm">
+        <div>
+            <label for="cost-control-revision" class="field-label">Revisión</label>
+            <select id="cost-control-revision"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+        <div>
+            <label for="cost-control-cut" class="field-label">Corte</label>
+            <select id="cost-control-cut"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+    </div>
+
+    <p id="cost-control-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+
+    <div id="cost-control-warnings" class="panel p-5 text-sm" role="status" hidden></div>
+
+    <div id="cost-control-content" class="space-y-10">
+        <section class="space-y-3" aria-labelledby="cost-control-stats-title">
+            <h2 id="cost-control-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+            <div id="cost-control-stats" class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-6 gap-4"></div>
+        </section>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="cost-control-costs-heading">
+            <h2 id="cost-control-costs-heading" class="text-xl font-semibold text-foreground">CAPEX y costos por Cuenta de Control</h2>
+            <div id="cost-control-costs"></div>
+        </section>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="cost-control-performance-heading">
+            <h2 id="cost-control-performance-heading" class="text-xl font-semibold text-foreground">Desempeño y proyección por Cuenta de Control</h2>
+            <div id="cost-control-performance"></div>
+        </section>
+
+        <div class="grid grid-cols-1 2xl:grid-cols-3 gap-x-4 gap-y-10">
+            <section class="min-w-0 2xl:col-span-2 space-y-3" aria-labelledby="cost-control-funds-heading">
+                <h2 id="cost-control-funds-heading" class="text-xl font-semibold text-foreground">Contingencia y Reserva de Gestión</h2>
+                <div id="cost-control-funds"></div>
+                <p id="cost-control-funds-note" class="text-sm text-muted-foreground-1"></p>
+            </section>
+
+            <section class="min-w-0 space-y-3" aria-labelledby="cost-control-trends-heading">
+                <h2 id="cost-control-trends-heading" class="text-xl font-semibold text-foreground">Tendencias abiertas</h2>
+                <div id="cost-control-trends"></div>
+            </section>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+<!--
+    Vista Estudio de la iniciativa Amenaza meteorológica del módulo Activos (vista `weather-study`): su estudio
+    técnico, el respaldo metodológico de la iniciativa (decisions/assets.md, "Estudio de cada iniciativa"). Dibuja
+    el informe en Markdown de `src/data/assets/weather-threat/` con el visor común de los estudios
+    (`src/utilities/study-view.js`), en las hojas de los documentos y con el índice común. El informe está fuera de
+    git: sin él, la vista lo dice. Encima de todo, la barra de niveles de su iniciativa (`WEATHER_THREAT_MENU`).
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica
+    vive en src/views-init/assets/weather-study.js.
+-->
+<nav id="initiative-menu" aria-label="Vistas de la iniciativa por nivel" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line"></nav>
+
+<div id="study-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+    <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+        <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+    </span>
+    <p id="study-empty-title" class="mt-4 font-medium text-foreground">Esta copia de la app no tiene el estudio</p>
+    <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">El informe es confidencial y no viaja con el código: va en <code class="font-mono">src/data/assets/weather-threat/technical-report.md</code>.</p>
+</div>
+
+<div id="study-view" hidden>
+    <!-- Las hojas las arma `study-view.js`, y el índice va antes de este contenedor; en una columna angosta, las hojas se desplazan de lado -->
+    <div id="study-page" data-numbered-headings data-report-sheets data-document-family="technical" class="flow-root overflow-x-auto"></div>
+</div>

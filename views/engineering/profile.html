@@ -1,0 +1,138 @@
+<!--
+    Vista «Perfil» de un proyecto de ingeniería de líneas (`?module=engineering&view=profile&eid=EP0001`), de solo lectura:
+    perfil longitudinal, despeje por vano, condiciones de consulta, tramos y lecturas de la norma. Fragmento inyectado en
+    #content-area por ViewLoader: sin <html>, <head>, <body> ni <script>; la lógica vive en
+    src/views-init/engineering/profile.js y src/utilities/engineering-profile-*.js.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando el proyecto…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" role="status" aria-live="polite"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="profile-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+        <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+            <span class="material-symbols-outlined" aria-hidden="true">elevation</span>
+        </span>
+        <p id="profile-empty-title" class="mt-4 font-medium text-foreground">Ubica al menos dos estructuras</p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">El perfil se dibuja con las estructuras del trazado. <a id="profile-empty-link" class="link">Ir a Plantillado</a></p>
+    </div>
+
+    <div id="profile-main" class="space-y-10" hidden>
+
+        <div id="profile-failed" class="alert alert-danger" role="alert" hidden>
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+            <div class="flex flex-col items-start gap-2">
+                <p>No se pudo verificar. Las estructuras están guardadas.</p>
+                <button type="button" id="profile-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+            </div>
+        </div>
+
+        <div id="profile-engine" class="alert alert-danger" role="alert" hidden>
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+            <p id="profile-engine-text"></p>
+        </div>
+
+        <div id="profile-consulted" class="alert alert-info" role="status" hidden>
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+            <p id="profile-consulted-text"></p>
+        </div>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="profile-chart-title">
+            <h2 id="profile-chart-title" class="text-xl font-semibold text-foreground">Perfil longitudinal</h2>
+            <div class="flex flex-wrap items-end gap-2">
+                <div class="min-w-0">
+                    <label for="profile-range" class="field-label">Rango</label>
+                    <select id="profile-range" class="field w-full"></select>
+                </div>
+                <button type="button" id="profile-previous" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>Anterior</button>
+                <button type="button" id="profile-next" class="btn btn-outline">Siguiente<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+            </div>
+            <p id="profile-no-profile" class="text-sm" hidden></p>
+            <figure id="profile-figure" class="panel min-w-0 p-4">
+                <figcaption id="profile-caption" class="sr-only"></figcaption>
+                <div id="profile-chart"></div>
+                <p class="text-xs text-muted-foreground-1">Escala vertical ampliada: las pendientes se ven mayores de lo que son.</p>
+            </figure>
+            <div id="profile-no-conductor" class="text-sm" hidden>
+                <p id="profile-no-conductor-text"></p>
+                <a id="profile-no-conductor-link" class="inline-flex min-h-6 items-center text-primary-text hover:underline focus:outline-hidden focus:underline">Ver «Datos que faltan» en Plantillado</a>
+            </div>
+        </section>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="profile-spans-title">
+            <h2 id="profile-spans-title" class="text-xl font-semibold text-foreground">Despeje por vano</h2>
+            <p id="profile-spans-reason" class="text-sm text-muted-foreground-1" hidden></p>
+            <p id="profile-spans-partial" class="text-sm text-muted-foreground-1" hidden>«Parcial»: hay puntos sin cota en el vano; el mínimo real puede ser menor.</p>
+            <div id="profile-spans" class="@container"></div>
+        </section>
+
+        <div class="grid grid-cols-1 gap-x-4 gap-y-10 lg:grid-cols-2">
+        <section class="min-w-0 space-y-3" aria-labelledby="profile-conditions-title">
+            <h2 id="profile-conditions-title" class="text-xl font-semibold text-foreground">Condiciones de consulta</h2>
+            <p id="profile-conditions-hint" class="text-sm text-muted-foreground-2">Sirven para calcular el despeje. No se guardan en el proyecto ni en el respaldo.</p>
+            <div class="panel grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+                <div>
+                    <label for="profile-area" class="field-label">Tipo de terreno (Tabla N.º 5, de consulta)</label>
+                    <select id="profile-area" class="field w-full" aria-describedby="profile-area-hint profile-conditions-hint">
+                        <option value="low-traffic">Poco transitable</option>
+                        <option value="traffic" selected>Transitable</option>
+                    </select>
+                    <p id="profile-area-hint" class="mt-1 text-xs text-muted-foreground-1">Se aplica a todo el trazado. No incluye cruces con caminos ni cursos de agua navegables.</p>
+                </div>
+                <div>
+                    <label for="profile-chain" class="field-label">Largo de cadena (m, de consulta)</label>
+                    <input id="profile-chain" type="number" min="0" step="any" class="field w-full" autocomplete="off" aria-describedby="profile-chain-error profile-conditions-hint">
+                    <p id="profile-chain-error" class="field-error" role="alert" hidden>Escribe un número mayor que 0, o déjalo vacío.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="profile-sections-title">
+            <h2 id="profile-sections-title" class="text-xl font-semibold text-foreground">Tramos</h2>
+            <div id="profile-sections" class="@container"></div>
+            <p id="profile-entered" class="text-sm text-muted-foreground-1" hidden>El valor ingresado en <a id="profile-entered-link" class="link">Tramos y casos</a> reemplaza al calculado.</p>
+        </section>
+        </div>
+
+        <section class="space-y-3" aria-labelledby="profile-readings-title">
+            <h2 id="profile-readings-title" class="text-xl font-semibold text-foreground focus:outline-hidden" tabindex="-1">Lecturas de la norma</h2>
+            <div class="flex flex-col gap-3">
+                <div class="alert alert-info">
+                    <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+                    <p id="profile-norm"></p>
+                </div>
+                <div id="profile-altitude" class="alert alert-info">
+                    <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+                    <p>Altitud (RPTD N.º 07): la corrección de 3 % por cada 300 m sobre 1.000 m se aplica en proporción a la altura que excede. Vale para las distancias eléctricas a la estructura, que estas vistas aún no calculan.</p>
+                </div>
+                <div class="alert alert-info">
+                    <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+                    <p>«Por kV»: la altura libre usa la tensión nominal; la norma no precisa cuál.</p>
+                </div>
+                <div id="profile-height" class="alert alert-info">
+                    <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+                    <p>Altura al suelo: no recibe la corrección por altitud; la norma no lo dice.<span id="profile-height-altitude"></span></p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</div>

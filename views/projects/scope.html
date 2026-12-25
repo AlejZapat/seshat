@@ -1,0 +1,29 @@
+<!--
+    Vista EDT y Diccionario de un proyecto (vista `scope`, área Alcance del
+    menú del proyecto): los elementos de la EDT de la revisión vigente hasta
+    los Paquetes de Trabajo, con su comienzo, su fin y su avance, y su
+    Diccionario (CA-P-006/F-002). Exige `pid` en la URL. Fragmento inyectado
+    en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin
+    <script>: la lógica vive en src/views-init/projects/scope.js (el
+    registro, en src/utilities/scope-dictionary.js y scope-repository.js; el
+    encabezado y el menú, en src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="scope-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></div>
+
+<div id="scope-view" class="flex flex-col h-[calc(100dvh-9.5rem)] min-h-96" hidden>
+
+    <!-- Franja del registro: qué se muestra y las acciones del Diccionario (íconos con su nombre en el title) -->
+    <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+        <p id="scope-note" class="flex-1 basis-0 min-w-0 text-muted-foreground-1" aria-live="polite"></p>
+        <div id="scope-actions" data-view-actions class="flex items-center gap-1"></div>
+        <input type="file" id="scope-file" accept=".xlsx" class="hidden" aria-label="Archivo del Diccionario de la EDT">
+    </div>
+
+    <div id="scope-result" class="mb-3 panel p-5 text-sm" role="status" hidden></div>
+
+    <div id="scope-table" class="flex-1 min-h-0"></div>
+</div>

@@ -1,0 +1,73 @@
+<!--
+    Vista «Tramos y casos» de un proyecto de ingeniería de líneas (`?module=engineering&view=segments&eid=EP0001`): tabla
+    de tramos con su zona y contaminación y los casos de diseño en pestañas (clima, criterios, tensión de cada día y estados).
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/segments.js y src/utilities/engineering-cases-*.js. El título y el subtítulo los escribe la
+    barra de vistas (`view-header.js`). Solo tienen pestaña los casos cuya zona tiene tramos.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando el proyecto…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" role="status"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>El proyecto está emitido: puedes revisar los tramos y los casos, pero no cambiarlos.</p>
+    </div>
+
+    <div id="segments-no-route" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+        <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+            <span class="material-symbols-outlined" aria-hidden="true">route</span>
+        </span>
+        <p id="segments-no-route-title" class="mt-4 font-medium text-foreground">Primero carga el trazado</p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">Los tramos se miden sobre el trazado: <a id="segments-route-link" href="#" class="link">carga sus vértices en Ruta</a>.</p>
+    </div>
+
+    <div id="segments-main" class="space-y-10">
+
+        <div id="segments-alerts" class="flex flex-col gap-4 empty:hidden"></div>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="segments-table-title">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="segments-table-title" class="text-xl font-semibold text-foreground">Tramos</h2>
+                <div id="segments-tools">
+                    <button type="button" id="segments-add" class="btn btn-outline">
+                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        Agregar tramo
+                    </button>
+                </div>
+            </div>
+            <p id="segments-first-use" class="text-sm text-muted-foreground-2" hidden>Aún no hay tramos. Importa el trazado con la columna «zona» en <a id="segments-first-use-link" href="#" class="link">Ruta</a> y se crean solos, con sus casos. Sin esa columna, define aquí los tramos a mano: elige la zona del trazado completo y divide donde cambie la zona o la contaminación.</p>
+            <p id="segments-from-file" class="text-sm text-muted-foreground-2" hidden>Los tramos vienen del archivo del trazado. Para cambiarlos, corrige las columnas «zona» o «contaminacion» y vuelve a importarlo en <a id="segments-from-file-link" href="#" class="link">Ruta</a>.</p>
+            <div id="segments-table" class="@container"></div>
+            <p id="segments-state" class="text-sm text-muted-foreground-1 empty:hidden"></p>
+        </section>
+
+        <section id="segments-cases-card" class="min-w-0 space-y-3" aria-labelledby="segments-cases-title" hidden>
+            <h2 id="segments-cases-title" class="text-xl font-semibold text-foreground">Casos de diseño</h2>
+            <div class="card">
+                <div id="segments-tabs" class="border-b border-layer-line px-4"></div>
+                <div id="segments-cases"></div>
+            </div>
+        </section>
+
+    </div>
+
+</div>

@@ -1,0 +1,63 @@
+<!--
+    Vista «Cables» del módulo Ingeniería (biblioteca, solo lectura): conductores, cables de guardia y OPGW. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/cables.js y en src/utilities/library-view.js; los datos, en
+    src/utilities/engineering-library-repository.js. La ficha es el panel lateral del framework.
+-->
+<header class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div class="space-y-1">
+        <h1 class="text-2xl font-semibold text-foreground">Cables</h1>
+        <p class="text-muted-foreground-2">Conductores, cables de guardia y OPGW. Unidades SI, con kgf al lado.</p>
+    </div>
+    <div id="cables-help"></div>
+</header>
+
+<div id="cables-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="cables-error-text"></p>
+        <button type="button" id="cables-retry" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="cables-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando cables…</p>
+</div>
+
+<div id="cables-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+    <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+        <span class="material-symbols-outlined" aria-hidden="true">cable</span>
+    </span>
+    <p id="cables-empty-title" class="mt-4 font-medium text-foreground">Biblioteca vacía</p>
+    <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">La biblioteca no tiene registros sembrados.</p>
+</div>
+
+<div id="cables-content" class="space-y-3" hidden>
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="segmented max-w-full overflow-x-auto" role="radiogroup" aria-label="Tipo de cable">
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="cables-filter" value="" class="sr-only" checked>Todos
+            </label>
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="cables-filter" value="conductor" class="sr-only">Conductores
+            </label>
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="cables-filter" value="earth-wire" class="sr-only">Cables de guardia
+            </label>
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="cables-filter" value="opgw" class="sr-only">OPGW
+            </label>
+        </div>
+        <input type="search" id="cables-search" class="field field-fit w-72 max-sm:w-full" autocomplete="off"
+               aria-label="Buscar cable" placeholder="ID o nombre">
+        <p id="cables-count" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+    </div>
+
+    <div id="cables-no-results" class="flex flex-col items-start gap-2" hidden>
+        <p>Ningún cable coincide con la búsqueda</p>
+        <button type="button" id="cables-clear" class="btn btn-outline btn-sm"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Limpiar filtros</button>
+    </div>
+
+    <div id="cables-table"></div>
+</div>

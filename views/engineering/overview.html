@@ -1,0 +1,168 @@
+<!--
+    Vista «Resumen» de un proyecto de ingeniería de líneas (`?module=engineering&view=overview&eid=EP0001`): los datos del
+    proyecto y el estado de cada área. Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>,
+    y sin <script>: la lógica vive en src/views-init/engineering/overview.js y en src/utilities/engineering-header.js.
+    El título y el subtítulo los escribe la barra de vistas (`view-header.js`) debajo de #engineering-menu.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando el proyecto…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" role="status" aria-live="polite"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <section class="space-y-3" aria-labelledby="engineering-data-title">
+        <h2 id="engineering-data-title" class="text-xl font-semibold text-foreground">Datos del proyecto</h2>
+        <div class="panel p-5">
+            <dl id="engineering-data" class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm"></dl>
+        </div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="engineering-stages-title">
+        <h2 id="engineering-stages-title" class="text-xl font-semibold text-foreground">Etapas del proyecto</h2>
+        <p class="text-sm text-muted-foreground-2">Cada etapa se desbloquea al definir la anterior; una etapa bloqueada dice qué falta.</p>
+        <div id="engineering-stages"></div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="engineering-cables-title">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="engineering-cables-title" class="text-xl font-semibold text-foreground">Cables</h2>
+            <button type="submit" id="engineering-cables-save" form="engineering-cables-form" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar cables</button>
+        </div>
+        <p class="text-sm text-muted-foreground-2">Los cables son los mismos en todas las zonas del proyecto. El cable de fase y los conductores por fase son necesarios para calcular; el cable de guardia es opcional y sin él dice «Sin dato».</p>
+        <form id="engineering-cables-form" class="panel space-y-6 p-5" autocomplete="off" novalidate>
+                <fieldset>
+                    <legend class="mb-3 text-sm font-semibold text-foreground">Cable de fase</legend>
+                    <div class="grid gap-4 sm:grid-cols-4">
+                        <div class="sm:col-span-2 sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:gap-y-0">
+                            <label for="engineering-cableId" class="field-label">Tipo</label>
+                            <select id="engineering-cableId" name="cableId" class="field pe-9" aria-describedby="engineering-cableId-hint engineering-cableId-error"></select>
+                            <div>
+                                <p id="engineering-cableId-hint" class="mt-1.5 text-xs text-muted-foreground-1">Solo conductores de la biblioteca.</p>
+                                <p id="engineering-cableId-error" class="field-error" role="alert" hidden></p>
+                            </div>
+                        </div>
+                        <div class="sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:gap-y-0">
+                            <label for="engineering-subconductors" class="field-label">Cantidad por fase</label>
+                            <select id="engineering-subconductors" name="subconductors" class="field pe-9" aria-describedby="engineering-subconductors-hint engineering-subconductors-error"></select>
+                            <div>
+                                <p id="engineering-subconductors-hint" class="mt-1.5 text-xs text-muted-foreground-1">Cables por fase del haz.</p>
+                                <p id="engineering-subconductors-error" class="field-error" role="alert" hidden></p>
+                            </div>
+                        </div>
+                        <div class="sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:gap-y-0">
+                            <label for="engineering-bundleSpacing" class="field-label">Separación del haz (m)</label>
+                            <input id="engineering-bundleSpacing" name="bundleSpacing" type="number" min="0" step="any" class="field" aria-describedby="engineering-bundleSpacing-hint engineering-bundleSpacingM-error">
+                            <div>
+                                <p id="engineering-bundleSpacing-hint" class="mt-1.5 text-xs text-muted-foreground-1">Con 2 a 4 cables por fase.</p>
+                                <p id="engineering-bundleSpacingM-error" class="field-error" role="alert" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend class="mb-3 text-sm font-semibold text-foreground">Cable de tierra (guardia)</legend>
+                    <div class="grid gap-4 sm:grid-cols-4">
+                        <div class="sm:col-span-2 sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:gap-y-0">
+                            <label for="engineering-earthWireCableId" class="field-label">Tipo</label>
+                            <select id="engineering-earthWireCableId" name="earthWireCableId" class="field pe-9" aria-describedby="engineering-earthWireCableId-hint engineering-earthWireCableId-error"></select>
+                            <div>
+                                <p id="engineering-earthWireCableId-hint" class="mt-1.5 text-xs text-muted-foreground-1">Guardia y OPGW de la biblioteca.</p>
+                                <p id="engineering-earthWireCableId-error" class="field-error" role="alert" hidden></p>
+                            </div>
+                        </div>
+                        <div class="sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:gap-y-0">
+                            <label for="engineering-earthWires" class="field-label">Cantidad</label>
+                            <select id="engineering-earthWires" name="earthWires" class="field pe-9" aria-describedby="engineering-earthWires-hint engineering-earthWires-error"></select>
+                            <div>
+                                <p id="engineering-earthWires-hint" class="mt-1.5 text-xs text-muted-foreground-1">Uno es canastillo simple; dos, doble.</p>
+                                <p id="engineering-earthWires-error" class="field-error" role="alert" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            <p id="engineering-cables-error" class="field-error" role="alert" hidden></p>
+        </form>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="engineering-thermal-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="engineering-thermal-title" class="text-xl font-semibold text-foreground">Criterios térmicos</h2>
+            <button type="submit" id="engineering-thermal-save" form="engineering-thermal-form" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar criterios térmicos</button>
+        </div>
+        <p class="text-sm text-muted-foreground-2">Con ellos y la potencia de diseño se calcula la temperatura del conductor (IEEE 738, atmósfera clara). Los valores que ves rigen mientras no los cambies.</p>
+        <form id="engineering-thermal-form" class="panel space-y-4 p-5" autocomplete="off" novalidate>
+            <div class="grid gap-4 sm:grid-cols-4">
+                <div>
+                    <label for="engineering-ambientC" class="field-label">Temperatura ambiente (°C)</label>
+                    <input id="engineering-ambientC" type="number" step="any" class="field" aria-describedby="engineering-ambientC-hint engineering-ambientC-error">
+                    <p id="engineering-ambientC-hint" class="mt-1.5 text-xs text-muted-foreground-1">La de la temperatura máxima (LC-3).</p>
+                    <p id="engineering-ambientC-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-windMs" class="field-label">Viento (m/s)</label>
+                    <input id="engineering-windMs" type="number" step="any" class="field" aria-describedby="engineering-windMs-hint engineering-windMs-error">
+                    <p id="engineering-windMs-hint" class="mt-1.5 text-xs text-muted-foreground-1">Perpendicular al conductor.</p>
+                    <p id="engineering-windMs-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-absorptivity" class="field-label">Absorción solar</label>
+                    <input id="engineering-absorptivity" type="number" step="any" class="field" aria-describedby="engineering-absorptivity-hint engineering-absorptivity-error">
+                    <p id="engineering-absorptivity-hint" class="mt-1.5 text-xs text-muted-foreground-1">De 0 a 1.</p>
+                    <p id="engineering-absorptivity-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-emissivity" class="field-label">Emisividad</label>
+                    <input id="engineering-emissivity" type="number" step="any" class="field" aria-describedby="engineering-emissivity-hint engineering-emissivity-error">
+                    <p id="engineering-emissivity-hint" class="mt-1.5 text-xs text-muted-foreground-1">De 0 a 1.</p>
+                    <p id="engineering-emissivity-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-solarDayOfYear" class="field-label">Día del año</label>
+                    <input id="engineering-solarDayOfYear" type="number" step="1" class="field" aria-describedby="engineering-solarDayOfYear-hint engineering-solarDayOfYear-error">
+                    <p id="engineering-solarDayOfYear-hint" class="mt-1.5 text-xs text-muted-foreground-1">355 = 21 de diciembre.</p>
+                    <p id="engineering-solarDayOfYear-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-solarHour" class="field-label">Hora solar (h)</label>
+                    <input id="engineering-solarHour" type="number" step="any" class="field" aria-describedby="engineering-solarHour-hint engineering-solarHour-error">
+                    <p id="engineering-solarHour-hint" class="mt-1.5 text-xs text-muted-foreground-1">12 = mediodía solar.</p>
+                    <p id="engineering-solarHour-error" class="field-error" role="alert" hidden></p>
+                </div>
+                <div>
+                    <label for="engineering-conductorLimitC" class="field-label">Límite del conductor (°C)</label>
+                    <input id="engineering-conductorLimitC" type="number" step="any" class="field" aria-describedby="engineering-conductorLimitC-hint engineering-conductorLimitC-error">
+                    <p id="engineering-conductorLimitC-hint" class="mt-1.5 text-xs text-muted-foreground-1">Hasta 80 en aluminio y aleaciones.</p>
+                    <p id="engineering-conductorLimitC-error" class="field-error" role="alert" hidden></p>
+                </div>
+            </div>
+            <div id="engineering-spanWind" class="space-y-1" hidden>
+                <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="engineering-spanWindReduction" class="checkbox mt-0.5" aria-describedby="engineering-spanWindReduction-hint"><span>Reducir el viento por vano (RPTD N.º 07, §4.3 e)</span></label>
+                <p id="engineering-spanWindReduction-hint" class="text-xs text-muted-foreground-1">Desactivada de partida. Vale para el balanceo del RPTD, que aún no se calcula (faltan los datos de la cadena).</p>
+            </div>
+            <p id="engineering-thermal-error" class="field-error" role="alert" hidden></p>
+        </form>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="engineering-areas-title">
+        <h2 id="engineering-areas-title" class="text-xl font-semibold text-foreground">Estado por área</h2>
+        <p class="text-sm text-muted-foreground-2">Las áreas deshabilitadas llegan en la fase indicada; hasta entonces no tienen datos.</p>
+        <div id="engineering-areas"></div>
+    </section>
+
+</div>

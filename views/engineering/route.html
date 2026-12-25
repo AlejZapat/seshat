@@ -1,0 +1,192 @@
+<!--
+    Vista «Ruta» de un proyecto de ingeniería de líneas (`?module=engineering&view=route&eid=EP0001`): mapa y perfil
+    del terreno, tabla de vértices con su ficha, importación de XLSX o CSV y respaldo JSON. Fragmento inyectado en
+    #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/route.js y src/utilities/engineering-route-*.js. El título, el subtítulo y las acciones del
+    encabezado los escribe la barra de vistas (`view-header.js`). Los diálogos son estáticos para que Preline los registre.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando el proyecto…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" role="status" aria-live="polite"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>El proyecto está emitido: puedes revisar y exportar el trazado, pero no cambiarlo.</p>
+    </div>
+
+    <div id="route-result" class="flex flex-col gap-4 empty:hidden"></div>
+
+    <div id="route-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+        <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+            <span class="material-symbols-outlined" aria-hidden="true">route</span>
+        </span>
+        <p id="route-empty-title" class="mt-4 font-medium text-foreground">Sin trazado</p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">Importa el trazado y el terreno desde un archivo Excel o CSV con la plantilla, o agrega el primer vértice. La cota del terreno es obligatoria en cada vértice y en cada punto del perfil.</p>
+    </div>
+
+    <div id="route-figures" class="space-y-10">
+        <section class="min-w-0 space-y-3" aria-labelledby="route-map-title">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="route-map-title" class="text-xl font-semibold text-foreground">Mapa</h2>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="route-show-all" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">zoom_out_map</span>Ver todo</button>
+                    <button type="button" id="route-selection-open" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">article</span>Ver ficha</button>
+                </div>
+            </div>
+            <div id="route-map-note" class="alert alert-warning" role="status" hidden>
+                <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+                <p id="route-map-note-text"></p>
+            </div>
+            <div id="route-color-by" class="segmented" role="group" aria-label="Color de la línea" hidden>
+                <button type="button" class="segmented-item" data-color-by="zone" aria-pressed="true">Zona climática</button>
+                <button type="button" class="segmented-item" data-color-by="pollution" aria-pressed="false">Contaminación</button>
+            </div>
+            <figure class="panel space-y-3 p-4 has-[>div[hidden]]:hidden">
+                <div class="overflow-hidden rounded-lg">
+                    <div id="route-map" class="h-96 w-full sm:h-136" role="region" aria-label="Mapa del trazado"></div>
+                </div>
+                <ul id="route-legend" class="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Color de cada trecho" hidden></ul>
+                <p id="route-selection-text" class="text-sm empty:hidden" role="status"></p>
+            </figure>
+        </section>
+        <section class="min-w-0 space-y-3" aria-labelledby="route-profile-title">
+            <h2 id="route-profile-title" class="text-xl font-semibold text-foreground">Perfil del terreno</h2>
+            <p id="route-profile-note" class="text-sm text-muted-foreground-1" hidden>El perfil necesita al menos dos vértices.</p>
+            <figure id="route-profile-figure" class="panel min-w-0 p-4" aria-describedby="route-profile-caption">
+                <div id="route-profile" class="w-full min-w-0"></div>
+                <figcaption id="route-profile-caption" class="sr-only"></figcaption>
+            </figure>
+        </section>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="route-vertices-title">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="route-vertices-title" class="text-xl font-semibold text-foreground">Vértices</h2>
+            <button type="button" id="route-add" class="btn btn-outline">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                Agregar vértice
+            </button>
+        </div>
+        <div id="route-vertices"></div>
+    </section>
+
+    <section aria-labelledby="route-points-title">
+        <div>
+            <h2 id="route-points-title" class="text-xl font-semibold text-foreground">
+                <button type="button" id="route-points-toggle" class="hs-collapse-toggle inline-flex items-center gap-x-2 text-start focus:outline-hidden focus:underline" aria-expanded="false" aria-controls="route-points-body" data-hs-collapse="#route-points-body">
+                    <span id="route-points-label">Puntos del perfil</span>
+                    <span class="material-symbols-outlined hs-collapse-open:rotate-180" aria-hidden="true">expand_more</span>
+                </button>
+            </h2>
+        </div>
+        <div id="route-points-body" class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="route-points-toggle" role="region">
+            <div id="route-points" class="mt-3"></div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Diálogo: confirmar el reemplazo del trazado -->
+<div id="route-replace-dialog"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="route-replace-label">
+    <div class="dialog-sm">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h2 id="route-replace-label" class="dialog-title">¿Reemplazar el trazado?</h2>
+                <button type="button" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#route-replace-dialog">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p id="route-replace-text" class="text-sm"></p>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-outline" data-hs-overlay="#route-replace-dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancelar</button>
+                <button type="button" id="route-replace-confirm" class="btn btn-danger"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>Reemplazar trazado</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Diálogo: importar el respaldo JSON -->
+<div id="route-backup-dialog"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="route-backup-label">
+    <div class="dialog-md">
+        <div class="dialog">
+            <form id="route-backup-form" autocomplete="off" novalidate>
+                <div class="dialog-header">
+                    <h2 id="route-backup-label" class="dialog-title">Importar respaldo JSON</h2>
+                    <button type="button" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                            aria-label="Cerrar" title="Cerrar" data-hs-overlay="#route-backup-dialog">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
+                <div class="dialog-body">
+                    <div class="mb-4">
+                        <label for="route-backup-file" class="field-label">Archivo de respaldo</label>
+                        <input id="route-backup-file" type="file" accept=".json,application/json" required aria-describedby="route-backup-hint route-backup-error" class="field">
+                        <p id="route-backup-hint" class="mt-1.5 text-xs text-muted-foreground-1">Por omisión se crea un proyecto nuevo con los datos del respaldo.</p>
+                        <p id="route-backup-error" class="field-error" role="alert" hidden></p>
+                    </div>
+                    <div class="mb-4 flex items-start gap-x-3">
+                        <input id="route-backup-overwrite" type="checkbox" class="checkbox mt-0.5" aria-describedby="route-backup-overwrite-warning">
+                        <label for="route-backup-overwrite" class="text-sm">Reemplazar el proyecto del respaldo si existe</label>
+                    </div>
+                    <div id="route-backup-overwrite-warning" class="alert alert-warning" role="alert" hidden>
+                        <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+                        <p>Se borra el proyecto con el ID del respaldo y se reemplaza por el archivo.</p>
+                    </div>
+                </div>
+                <div class="dialog-footer">
+                    <button type="button" class="btn btn-outline" data-hs-overlay="#route-backup-dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancelar</button>
+                    <button type="submit" id="route-backup-submit" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">folder_open</span>Importar respaldo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Diálogo: confirmar la baja de un vértice -->
+<div id="engineering-vertex-delete"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="engineering-vertex-delete-label">
+    <div class="dialog-sm">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h2 id="engineering-vertex-delete-label" class="dialog-title">¿Eliminar <span id="engineering-vertex-delete-name"></span>?</h2>
+                <button type="button" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#engineering-vertex-delete">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p class="text-sm">El ID <span id="engineering-vertex-delete-id" class="font-mono"></span> no se reutiliza; las etiquetas se renumeran.</p>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-outline" data-hs-overlay="#engineering-vertex-delete"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancelar</button>
+                <button type="button" id="engineering-vertex-delete-confirm" class="btn btn-danger"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar vértice</button>
+            </div>
+        </div>
+    </div>
+</div>
