@@ -1,0 +1,40 @@
+<!--
+    Vista Matriz de Riesgos de un proyecto (vista `risk-matrix`, área Riesgos
+    del menú del proyecto): la hoja Matrices del Registro de Riesgos
+    (CA-P-014/F-002). La matriz de probabilidad por puntaje de una dimensión y
+    los Top de Severidad financiera, de plazo y de los Riesgos Catastróficos, y
+    las escalas de valoración con los valores del proyecto. Exige
+    `pid` en la URL. Fragmento inyectado en #content-area por ViewLoader — sin
+    <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/projects/risk-matrix.js (las reglas, en
+    src/utilities/risk-register.js; la matriz, en
+    framework/utilities/matrix.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="risk-matrix-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <p id="risk-matrix-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <form id="risk-matrix-choice" class="flex flex-wrap items-end gap-3" autocomplete="off"></form>
+    </div>
+
+    <div class="grid grid-cols-1 2xl:grid-cols-2 gap-x-4 gap-y-10">
+        <section class="min-w-0 space-y-3" aria-labelledby="risk-matrix-grid-heading">
+            <h2 id="risk-matrix-grid-heading" class="text-xl font-semibold text-foreground"></h2>
+            <p id="risk-matrix-legend" class="flex flex-wrap gap-2 text-sm text-muted-foreground-2"></p>
+            <div class="panel p-4">
+                <div id="risk-matrix-grid" class="overflow-x-auto"></div>
+            </div>
+        </section>
+        <div id="risk-matrix-tops" class="min-w-0 space-y-10"></div>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="risk-matrix-scales-heading">
+        <h2 id="risk-matrix-scales-heading" class="text-xl font-semibold text-foreground">Escalas de valoración (CA-P-014)</h2>
+        <p id="risk-matrix-scales-note" class="text-sm text-muted-foreground-2"></p>
+        <div id="risk-matrix-scales" class="space-y-6"></div>
+    </section>
+</div>

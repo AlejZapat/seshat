@@ -1,0 +1,197 @@
+<!-- ui-check-ignore-file titulo: portada de la app, con títulos de diseño propio (GUIDE.md del Design System, sección 11) -->
+<!--
+    @file views/default.html
+    @description Portada de Seshat.
+    Se carga al iniciar la app y al hacer clic en el logo.
+    No activa ningún ítem del nav primario.
+
+    Fragmento: Loader lo inyecta en #content-area, que ya es el <main>
+    del shell y aporta su propio padding y scroll.
+
+    Las pestañas de módulos las genera `src/views-init/default.js` desde
+    `config.js`, con la plantilla de abajo: un módulo nuevo aparece solo.
+    Las herramientas son los sitios de documentación de lo que usa la app.
+    La barra superior (#header-area) la llena default.js: el nombre de la app
+    a la izquierda y los accesos a la Ayuda a la derecha.
+-->
+<div class="max-w-6xl mx-auto space-y-12 pb-10">
+
+    <!-- ===== Presentación =====
+         Texto a la izquierda y, debajo, una pestaña por módulo con una vista
+         real suya sobre el color primario. Las pestañas y los paneles los
+         arma default.js: el <nav role="tablist"> nace con sus botones. -->
+    <header>
+        <p class="font-mono text-xs font-medium label-caps text-primary-text">Transmisión eléctrica</p>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl my-4">
+            Del contrato a la línea en servicio,
+            <span class="text-primary-text">en un solo lugar.</span>
+        </h1>
+        <p class="max-w-2xl text-lg leading-relaxed text-muted-foreground-2">
+            Seshat reúne los contratos, los proyectos, los activos y la ingeniería de
+            líneas de transmisión, con sus documentos, cronogramas, costos, riesgos y cálculos.
+        </p>
+    </header>
+
+    <!-- ===== Módulos ===== -->
+    <section aria-labelledby="modules-title">
+        <h2 id="modules-title" class="sr-only">Módulos</h2>
+        <div id="module-tabs" class="overflow-x-auto"></div>
+        <div id="module-panels" class="mt-4"></div>
+    </section>
+
+    <template id="module-panel-template">
+        <div role="tabpanel" class="overflow-hidden rounded-card bg-primary px-8 pt-8 text-primary-foreground lg:px-12 lg:pt-10">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <h3 data-slot="title" class="font-display text-3xl"></h3>
+                    <p data-slot="description" class="mt-2 leading-relaxed"></p>
+                </div>
+                <a data-slot="open" class="btn btn-outline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-foreground">
+                    <span data-slot="open-label"></span>
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+            <img data-slot="shot" class="mt-8 block w-full rounded-t-lg shadow-xl" width="1440" height="860" alt="" loading="lazy">
+        </div>
+    </template>
+
+    <!-- ===== Herramientas ===== -->
+    <section aria-labelledby="tools-title">
+        <p class="font-mono text-xs font-medium label-caps text-primary-text">Construido con</p>
+        <h2 id="tools-title" class="font-display text-3xl my-2">Herramientas del stack</h2>
+        <p class="text-muted-foreground-2">La documentación de cada una, para consultar íconos, gráficos, estilos y lo demás.</p>
+
+        <ul class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <li>
+                <a href="https://fonts.google.com/icons" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">interests</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Material Symbols</span>
+                        <span class="block text-sm text-muted-foreground-2">Íconos de toda la interfaz</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://apexcharts.com/docs/" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">monitoring</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">ApexCharts</span>
+                        <span class="block text-sm text-muted-foreground-2">Gráficos</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://mermaid.js.org/intro/" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">account_tree</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Mermaid</span>
+                        <span class="block text-sm text-muted-foreground-2">Diagramas</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://leafletjs.com/reference.html" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">map</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Leaflet</span>
+                        <span class="block text-sm text-muted-foreground-2">Mapas</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://tailwindcss.com/docs" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">palette</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Tailwind CSS</span>
+                        <span class="block text-sm text-muted-foreground-2">Estilos por utilidades y tokens de tema</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://preline.co/docs/" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">widgets</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Preline UI</span>
+                        <span class="block text-sm text-muted-foreground-2">Menús, acordeones y diálogos</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://docx.js.org" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">article</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">docx</span>
+                        <span class="block text-sm text-muted-foreground-2">Exportación a Word</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">partly_cloudy_day</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Open-Meteo</span>
+                        <span class="block text-sm text-muted-foreground-2">Datos meteorológicos históricos y de pronóstico</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://vite.dev/guide/" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">bolt</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Vite</span>
+                        <span class="block text-sm text-muted-foreground-2">Empaquetado y servidor de desarrollo</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="https://tauri.app/start/" target="_blank" rel="noopener noreferrer"
+                    class="card group flex h-full items-start gap-x-3 p-4 hover:bg-layer-hover focus:bg-layer-focus focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors">
+                    <span class="material-symbols-outlined text-primary-text" aria-hidden="true">desktop_windows</span>
+                    <span class="min-w-0 grow">
+                        <span class="block text-sm font-medium text-foreground">Tauri</span>
+                        <span class="block text-sm text-muted-foreground-2">Versión de escritorio</span>
+                    </span>
+                    <span class="material-symbols-outlined text-muted-foreground-1 group-hover:text-primary-text" aria-hidden="true">open_in_new</span>
+                </a>
+            </li>
+        </ul>
+    </section>
+
+    <!-- ===== Autoría ===== -->
+    <footer class="pt-6 border-t border-footer-line">
+        <p class="text-sm text-muted-foreground-1">
+            Desarrollado por Luis Alejandro Zapata · 2026 ·
+            <a href="mailto:alejandro.zapata@gmail.com"
+                class="link">Contacto</a>
+        </p>
+    </footer>
+
+</div>
