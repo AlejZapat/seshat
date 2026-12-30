@@ -1,0 +1,45 @@
+<!--
+    Vista Tendencias y Contingencia de un proyecto (vista `cost-trends`, área
+    Costos del menú del proyecto): el Registro de Tendencias y Contingencia
+    (CA-P-013/F-004). Las Tendencias, con su monto ponderado, y los movimientos
+    de la Contingencia y de la Reserva de Gestión, con el saldo de cada fondo.
+    Exige `pid` en la URL. Fragmento inyectado en #content-area por ViewLoader
+    — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/projects/cost-trends.js (las reglas, en
+    src/utilities/trend-register.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="cost-trends-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="cost-trends-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <div id="cost-trends-actions" data-view-actions class="flex items-center gap-1"></div>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="cost-trends-stats-title">
+        <h2 id="cost-trends-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+        <div id="cost-trends-stats" class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4"></div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="cost-trends-list-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="cost-trends-list-heading" class="text-xl font-semibold text-foreground">Tendencias</h2>
+            <div id="cost-trends-list-actions" class="flex items-center gap-2"></div>
+        </div>
+        <form id="cost-trends-form" class="panel p-5 text-sm" novalidate autocomplete="off" hidden></form>
+        <div id="cost-trends-list"></div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="cost-trends-movements-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="cost-trends-movements-heading" class="text-xl font-semibold text-foreground">Movimientos de la Contingencia y de la Reserva de Gestión</h2>
+            <div id="cost-trends-movements-actions" class="flex items-center gap-2"></div>
+        </div>
+        <form id="cost-trends-movement-form" class="panel p-5 text-sm" novalidate autocomplete="off" hidden></form>
+        <div id="cost-trends-movements"></div>
+    </section>
+</div>

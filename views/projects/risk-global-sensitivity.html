@@ -1,0 +1,43 @@
+<!--
+    Vista Sensibilidad de varias variables de un proyecto (vista
+    `risk-global-sensitivity`, área Riesgos › Análisis del menú del proyecto):
+    la correlación de rangos y la priorización de 57R-09 de un análisis
+    guardado de la Simulación de Monte Carlo. Exige `pid` en la URL. Fragmento
+    inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>,
+    y sin <script>: la lógica vive en
+    src/views-init/projects/risk-global-sensitivity.js (la priorización, en
+    framework/modules/schedule/simulation.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<p id="risk-global-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></p>
+
+<div id="risk-global-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <p id="risk-global-note" class="max-w-4xl text-sm text-muted-foreground-1"></p>
+        <form id="risk-global-form" class="flex flex-wrap items-end gap-3" autocomplete="off"></form>
+    </div>
+
+    <p id="risk-global-problem" class="panel p-5 text-sm" role="alert" hidden></p>
+
+    <div class="space-y-10">
+        <section class="min-w-0 space-y-3" aria-labelledby="risk-global-correlation-heading">
+            <h2 id="risk-global-correlation-heading" class="text-xl font-semibold text-foreground">Correlación de rangos</h2>
+            <p id="risk-global-correlation-note" class="text-sm text-muted-foreground-2"></p>
+            <figure id="risk-global-correlation-chart" class="panel p-4"></figure>
+            <div id="risk-global-correlation-table"></div>
+        </section>
+
+        <section class="min-w-0 space-y-3" aria-labelledby="risk-global-priority-heading">
+            <h2 id="risk-global-priority-heading" class="text-xl font-semibold text-foreground">Priorización de los Riesgos (AACE 57R-09)</h2>
+            <p class="text-sm text-muted-foreground-2">Se simula sin cada Riesgo, uno a uno, con los mismos números aleatorios; el que más baja el P80 es el primero, y se repite con los que quedan. Dice cuánto se gana si cada uno se trata del todo, en el orden en que conviene tratarlos (57R-09, figura 16).</p>
+            <form id="risk-global-priority-form" class="panel flex flex-wrap items-end gap-3 p-5" autocomplete="off"></form>
+            <div id="risk-global-priority-progress" aria-live="polite" hidden></div>
+            <figure id="risk-global-priority-chart" class="panel p-4" hidden></figure>
+            <div id="risk-global-priority-table"  hidden></div>
+        </section>
+    </div>
+</div>

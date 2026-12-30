@@ -1,0 +1,60 @@
+<!--
+    Vista «Aisladores» del módulo Ingeniería (biblioteca, solo lectura): aisladores clasificados por material. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/insulators.js y en src/utilities/library-view.js; los datos, en
+    src/utilities/engineering-library-repository.js. La ficha es el panel lateral del framework.
+-->
+<header class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div class="space-y-1">
+        <h1 class="text-2xl font-semibold text-foreground">Aisladores</h1>
+        <p class="text-muted-foreground-2">Aisladores de polímero y de vidrio. Unidades SI; los kgf, en la ficha.</p>
+    </div>
+    <div id="insulators-help"></div>
+</header>
+
+<div id="insulators-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="insulators-error-text"></p>
+        <button type="button" id="insulators-retry" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="insulators-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando aisladores…</p>
+</div>
+
+<div id="insulators-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+    <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+        <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+    </span>
+    <p id="insulators-empty-title" class="mt-4 font-medium text-foreground">Biblioteca vacía</p>
+    <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">La biblioteca no tiene registros sembrados.</p>
+</div>
+
+<div id="insulators-content" class="space-y-3" hidden>
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="segmented max-w-full overflow-x-auto" role="radiogroup" aria-label="Material">
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="insulators-filter" value="" class="sr-only" checked>Todos
+            </label>
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="insulators-filter" value="polymer" class="sr-only">Polímero
+            </label>
+            <label class="segmented-item has-disabled:cursor-default has-disabled:opacity-50">
+                <input type="radio" name="insulators-filter" value="glass" class="sr-only">Vidrio
+            </label>
+        </div>
+        <input type="search" id="insulators-search" class="field field-fit w-72 max-sm:w-full" autocomplete="off"
+               aria-label="Buscar aislador" placeholder="ID, designación o material">
+        <p id="insulators-count" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+    </div>
+
+    <div id="insulators-no-results" class="flex flex-col items-start gap-2" hidden>
+        <p>Ningún aislador coincide con la búsqueda</p>
+        <button type="button" id="insulators-clear" class="btn btn-outline btn-sm"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Limpiar filtros</button>
+    </div>
+
+    <div id="insulators-table"></div>
+</div>

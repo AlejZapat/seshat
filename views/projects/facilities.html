@@ -1,0 +1,50 @@
+<!--
+    Vista Instalaciones de un proyecto (vista `facilities`, área Alcance del
+    menú del proyecto): las instalaciones de cada obra, con sus datos y el
+    avance y el término de su construcción en la EDT de la revisión vigente.
+    La que se abre se edita bajo la tabla con el editor del Asistente.
+    Exige `pid` en la URL. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive
+    en src/views-init/projects/facilities.js (el modelo, en
+    src/utilities/project-works.js; la tabla y el editor, en
+    src/utilities/project-facilities/; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="facilities-view" class="space-y-3" hidden>
+
+    <!-- Franja del registro: qué se muestra y agregar una instalación (ícono con su nombre en el title) -->
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+        <p id="facilities-note" class="flex-1 basis-0 min-w-0 text-muted-foreground-1" aria-live="polite"></p>
+        <div id="facilities-actions" data-view-actions class="flex items-center gap-1"></div>
+    </div>
+
+    <div id="facilities-legacy" class="alert alert-warning" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+        <p><span id="facilities-legacy-text"></span> Vuelve a <span id="facilities-legacy-object">cargarla</span> desde el archivo del Asistente en <a id="facilities-legacy-link" href="?module=projects&amp;view=works" class="link">Alcance › Obras</a>.</p>
+    </div>
+
+    <div id="facilities-table" hidden></div>
+
+    <!-- La instalación abierta, una a la vez: sus datos, sus patios o tramos con sus renglones y sus predios -->
+    <section id="facilities-editor" class="space-y-6 border-t border-border pt-6" aria-labelledby="facilities-editor-title" hidden>
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 id="facilities-editor-title" tabindex="-1" class="flex-1 basis-48 min-w-0 scroll-mt-40 sm:scroll-mt-28 text-xl font-semibold text-foreground"></h2>
+            <button type="button" id="facilities-delete" class="btn btn-outline text-danger-text">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                Eliminar
+            </button>
+            <button type="button" id="facilities-close" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground" aria-label="Cerrar el editor" title="Cerrar el editor">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <div id="facilities-editor-fields" data-row class="grid gap-3 items-end card p-3 @lg/content:grid-cols-2 @4xl/content:grid-cols-[minmax(0,1fr)_9rem_10rem_minmax(0,1.5fr)]"></div>
+        <h3 class="sr-only">Patios, tramos y renglones</h3>
+        <div id="facilities-editor-detail"></div>
+        <div id="facilities-editor-land"></div>
+    </section>
+
+</div>

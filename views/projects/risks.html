@@ -1,0 +1,46 @@
+<!--
+    Vista Registro de Riesgos de un proyecto (vista `risks`, área Riesgos del
+    menú del proyecto): el Registro de Riesgos (CA-P-014/F-002). Los criterios
+    de la valoración, el resumen del registro, la tabla de Riesgos con su ficha
+    en el panel lateral, y las revisiones mensuales. Exige `pid` en la URL.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni
+    <body>, y sin <script>: la lógica vive en src/views-init/projects/risks.js
+    (las reglas, en src/utilities/risk-register.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="risks-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="risks-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <div id="risks-actions" data-view-actions class="flex flex-wrap items-center gap-1"></div>
+    </div>
+    <input type="file" id="risks-file" accept=".xlsx" hidden>
+    <div id="risks-result" class="panel p-5 text-sm" aria-live="polite" hidden></div>
+
+    <section class="space-y-3" aria-labelledby="risks-stats-title">
+        <h2 id="risks-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+        <div id="risks-stats" class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4"></div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="risks-list-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="risks-list-heading" class="text-xl font-semibold text-foreground">Riesgos</h2>
+            <div id="risks-list-actions" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div id="risks-list"></div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="risks-reviews-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="risks-reviews-heading" class="text-xl font-semibold text-foreground">Revisiones mensuales</h2>
+            <div id="risks-reviews-actions" class="flex flex-wrap items-end gap-2"></div>
+        </div>
+        <p id="risks-reviews-last" class="text-sm text-muted-foreground-2"></p>
+        <p id="risks-reviews-error" class="text-sm text-danger-text" role="alert" hidden></p>
+        <div id="risks-reviews"></div>
+    </section>
+</div>

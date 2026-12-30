@@ -1,0 +1,23 @@
+<!--
+    Vista del módulo Estudios: el estudio elegido en `#header-area`, en las hojas de un informe técnico y con el índice
+    común. Se lee y se descarga, no se edita (decisions/studies.md).
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica
+    vive en src/views-init/studies/default.js. Sin encabezado de vista, como los documentos de Contratos: el título ya está
+    en la lista de `#header-area` y en la portada.
+-->
+<div id="study-host" data-ui-check-ignore="h1: sin encabezado de vista por decisión del usuario; el título está en la lista de #header-area y en la portada">
+
+    <div id="study-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+        <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+            <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+        </span>
+        <p class="mt-4 font-medium text-foreground">Esta copia de la app no tiene el estudio</p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">El informe es confidencial y no viaja con el código: va en <code id="study-empty-path" class="font-mono break-all"></code>.</p>
+    </div>
+
+    <div id="study-view" hidden>
+        <!-- Las hojas las arma `study-view.js`, y el índice va antes de este contenedor; en una columna angosta, las hojas se desplazan de lado -->
+        <div id="study-page" data-numbered-headings data-report-sheets data-document-family="technical" class="flow-root overflow-x-auto"></div>
+    </div>
+
+</div>

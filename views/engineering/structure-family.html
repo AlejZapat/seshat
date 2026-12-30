@@ -1,0 +1,113 @@
+<!--
+    Vista «Estructuras» de un proyecto de ingeniería de líneas (`?module=engineering&view=structure-family&eid=EP0001`):
+    altura sobre el suelo, tipos de torre, silueta, desempeño eléctrico, cuadro de cargas, torres de la biblioteca y
+    resultados. Lo escriben los src/utilities/engineering-tower-*.js; la lógica vive en
+    src/views-init/engineering/structure-family.js. El título y el subtítulo los escribe la barra de vistas.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="lg:sticky lg:-top-4 max-lg:[&_[id$=-note]]:sr-only z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando las estructuras…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" aria-live="polite" role="status"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>Proyecto emitido: solo lectura.</p>
+    </div>
+
+    <div id="structures-unsupported" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>Este menú cubre líneas de corriente alterna de uno o dos circuitos.</p>
+    </div>
+
+    <div id="structures-body" class="space-y-10">
+
+        <div id="structures-notice" class="alert alert-warning" hidden>
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+            <p><span id="structures-notice-text"></span> <a href="#" id="structures-first" class="link inline-block"></a></p>
+        </div>
+
+        <div id="structures-outside-rows" class="panel divide-y divide-layer-line" hidden></div>
+
+        <section class="space-y-3" aria-labelledby="structures-height-title">
+            <h2 id="structures-height-title" class="text-xl font-semibold text-foreground">Altura sobre el suelo</h2>
+            <div id="structures-line-rows" class="panel divide-y divide-layer-line"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="structures-types-title">
+            <h2 id="structures-types-title" class="text-xl font-semibold text-foreground">Tipos de torre</h2>
+            <p class="text-sm text-muted-foreground-2">Hasta dónde se usa cada tipo.</p>
+            <div id="structures-types" class="@container"></div>
+            <p id="structures-types-links" class="text-sm"></p>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="structures-shape-title">
+            <h2 id="structures-shape-title" class="text-xl font-semibold text-foreground">Silueta</h2>
+            <p class="text-sm text-muted-foreground-2">El mínimo que piden las distancias eléctricas. No es el diseño de la torre: sus barras, su peso y el alto de las crucetas los define quien la diseña.</p>
+            <div id="structures-shape-selector"></div>
+            <div id="structures-shape" class="@container space-y-3"></div>
+            <div id="structures-adjust" class="space-y-3" hidden>
+                <button type="button" id="structures-adjust-toggle" class="hs-collapse-toggle btn btn-outline" data-hs-collapse="#structures-adjust-collapse" aria-expanded="false" aria-controls="structures-adjust-collapse">
+                    <span id="structures-adjust-label">Aumentar medidas, opcional</span><span class="material-symbols-outlined hs-collapse-open:rotate-180" aria-hidden="true">expand_more</span>
+                </button>
+                <div id="structures-adjust-collapse" class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300 motion-reduce:transition-none" aria-labelledby="structures-adjust-toggle">
+                    <div id="structures-adjust-rows" class="panel divide-y divide-layer-line"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="structures-electrical-title">
+            <h2 id="structures-electrical-title" class="text-xl font-semibold text-foreground">Desempeño eléctrico</h2>
+            <div id="structures-electrical-rows" class="panel divide-y divide-layer-line"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="structures-loads-title">
+            <h2 id="structures-loads-title" class="text-xl font-semibold text-foreground">Cuadro de cargas</h2>
+            <p class="text-sm text-muted-foreground-2">Lo que recibe la torre en cada amarre, sin el factor. No incluye el peso ni el viento del cuerpo.</p>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div id="structures-loads-selector"></div>
+                <button type="button" id="structures-export" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">file_save</span>Exportar cuadro</button>
+            </div>
+            <div id="structures-loads-rows" class="panel divide-y divide-layer-line" hidden></div>
+            <div id="structures-loads" class="@container"></div>
+            <div id="structures-assembly-rows" class="panel divide-y divide-layer-line" hidden></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="structures-library-title">
+            <h2 id="structures-library-title" class="text-xl font-semibold text-foreground">Torres de la biblioteca</h2>
+            <p id="structures-library-note" class="text-sm text-muted-foreground-2"></p>
+            <div id="structures-library-selector"></div>
+            <div id="structures-library" class="@container"></div>
+            <div id="structures-adopted-rows" class="panel divide-y divide-layer-line" hidden></div>
+        </section>
+
+        <section id="structures-results-block" class="space-y-3" aria-labelledby="structures-results-title" hidden>
+            <h2 id="structures-results-title" class="text-xl font-semibold text-foreground">Resultados</h2>
+            <div id="structures-results" class="@container"></div>
+        </section>
+
+        <div class="flex justify-end">
+            <a id="structures-continue" class="btn btn-primary" hidden>Continuar a Seguridad<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+            <p id="structures-pending" class="text-sm text-muted-foreground-1" hidden></p>
+        </div>
+
+    </div>
+
+</div>

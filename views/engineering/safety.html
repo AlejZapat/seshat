@@ -1,0 +1,103 @@
+<!--
+    Vista «Seguridad» de un proyecto de ingeniería de líneas (`?module=engineering&view=safety&eid=EP0001`): franja, campos
+    al borde, distancias, cruces, puesta a tierra y resultados. Lo escriben los src/utilities/engineering-safety-*.js; la
+    lógica vive en src/views-init/engineering/safety.js. El título y el subtítulo los escribe la barra de vistas.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="lg:sticky lg:-top-4 max-lg:[&_[id$=-note]]:sr-only z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando la seguridad de la línea…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" aria-live="polite" role="status"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>Proyecto emitido: solo lectura.</p>
+    </div>
+
+    <div id="safety-unsupported" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>Este menú cubre líneas de corriente alterna de uno o dos circuitos.</p>
+    </div>
+
+    <div id="safety-body" class="space-y-10">
+
+        <div id="safety-notice" class="alert alert-warning" hidden>
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+            <p><span id="safety-notice-text"></span> <a href="#" id="safety-first" class="link inline-block"></a></p>
+        </div>
+
+        <div id="safety-outside-rows" class="panel divide-y divide-layer-line" hidden></div>
+
+        <section class="space-y-3" aria-labelledby="safety-strip-title">
+            <h2 id="safety-strip-title" class="text-xl font-semibold text-foreground">Franja de seguridad</h2>
+            <p id="safety-strip-lead" class="text-foreground"></p>
+            <div id="safety-strip-controls" class="flex flex-wrap items-start gap-4 empty:hidden"></div>
+            <div class="@container">
+                <div id="safety-strip-grid" class="grid grid-cols-1 items-start gap-4">
+                    <div id="safety-figure" class="min-w-0"></div>
+                    <div id="safety-strip-table" class="min-w-0"></div>
+                </div>
+            </div>
+            <div id="safety-strip-notes" class="space-y-3 empty:hidden"></div>
+            <div id="safety-climates" class="empty:hidden"></div>
+            <div id="safety-adopted-rows" class="panel divide-y divide-layer-line"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="safety-fields-title">
+            <h2 id="safety-fields-title" class="text-xl font-semibold text-foreground">Campos eléctrico y magnético</h2>
+            <p class="text-sm text-muted-foreground-2">Con los conductores en reposo y la potencia de diseño.</p>
+            <div id="safety-fields-rows" class="panel divide-y divide-layer-line"></div>
+            <p class="text-xs text-muted-foreground-1">Terreno plano, sin vegetación ni construcciones. Se recorre el vano completo y rige el mayor valor.</p>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="safety-distances-title">
+            <h2 id="safety-distances-title" class="text-xl font-semibold text-foreground">Distancias</h2>
+            <div id="safety-distances-rows" class="panel divide-y divide-layer-line"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="safety-crossings-title">
+            <h2 id="safety-crossings-title" class="text-xl font-semibold text-foreground">Cruces</h2>
+            <p class="text-sm text-muted-foreground-2">Lo que exige cada cruce de la Ruta.</p>
+            <div id="safety-crossings"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="safety-ground-title">
+            <h2 id="safety-ground-title" class="text-xl font-semibold text-foreground">Puesta a tierra</h2>
+            <p class="text-sm text-muted-foreground-2">La resistencia que debe tener cada torre y el electrodo que la consigue.</p>
+            <div id="safety-ground-rows" class="panel divide-y divide-layer-line"></div>
+            <div id="safety-stretches" class="empty:hidden"></div>
+            <div id="safety-bands" class="empty:hidden"></div>
+            <button type="button" id="safety-add-band" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">add</span>Agregar banda</button>
+        </section>
+
+        <section id="safety-results-block" class="space-y-3" aria-labelledby="safety-results-title" hidden>
+            <h2 id="safety-results-title" class="text-xl font-semibold text-foreground">Resultados</h2>
+            <div id="safety-results"></div>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="safety-export" class="btn btn-outline" hidden><span class="material-symbols-outlined" aria-hidden="true">file_save</span>Exportar cuadro</button>
+            <a id="safety-continue" class="btn btn-primary ms-auto" hidden>Continuar a Plantillado<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+            <p id="safety-pending" class="ms-auto text-sm text-muted-foreground-1" hidden></p>
+        </div>
+
+    </div>
+
+</div>
