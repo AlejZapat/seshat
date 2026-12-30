@@ -1,0 +1,91 @@
+<!--
+    Vista «Bases» de un proyecto de ingeniería de líneas (`?module=engineering&view=bases&eid=EP0001`): los datos que
+    definen la línea, cada uno con su origen, y los criterios de diseño que salen de ellos. Fragmento inyectado en
+    #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive en
+    src/views-init/engineering/bases.js y src/utilities/engineering-bases-*.js. El título y el subtítulo los escribe la
+    barra de vistas (`view-header.js`). El diálogo es estático para que Preline lo registre.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="lg:sticky lg:-top-4 max-lg:[&_[id$=-note]]:sr-only z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando el proyecto…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" role="status"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>El proyecto está emitido: puedes revisar sus Bases, pero no cambiarlas.</p>
+    </div>
+
+    <div id="bases-notice" class="alert alert-warning" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+        <p><span id="bases-notice-text"></span> <a id="bases-first" href="#" class="link">Ir al primero</a></p>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="bases-data-title">
+        <h2 id="bases-data-title" class="text-xl font-semibold text-foreground">Datos de la línea</h2>
+        <div id="bases-rows" class="panel divide-y divide-layer-line"></div>
+    </section>
+
+    <section class="min-w-0 space-y-3" aria-labelledby="bases-criteria-title">
+        <h2 id="bases-criteria-title" class="text-xl font-semibold text-foreground">Criterios de diseño</h2>
+        <div id="bases-criteria-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+            <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+                <span class="material-symbols-outlined" aria-hidden="true">rule</span>
+            </span>
+            <p class="mt-4 font-medium text-foreground">Elige la familia de normas para ver sus criterios</p>
+        </div>
+        <div id="bases-criteria" class="space-y-3">
+            <p id="bases-criteria-note" class="text-sm text-muted-foreground-1" hidden>Falta elegir si la línea pertenece al sistema.</p>
+            <fieldset class="min-w-0">
+                <legend class="sr-only">Filtrar criterios</legend>
+                <div id="bases-criteria-filters" class="segmented h-auto flex-wrap"></div>
+            </fieldset>
+            <div id="bases-criteria-list" class="panel divide-y divide-layer-line"></div>
+        </div>
+    </section>
+
+    <div class="flex justify-end">
+        <a id="bases-continue" href="#" class="btn btn-primary" hidden>Continuar a Ruta<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+        <p id="bases-undefined" class="text-sm text-muted-foreground-1" hidden></p>
+    </div>
+</div>
+
+<!-- Diálogo: confirmar el cambio de familia de normas -->
+<div id="bases-family"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="bases-family-label">
+    <div class="dialog-sm">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h2 id="bases-family-label" class="dialog-title"></h2>
+                <button type="button" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#bases-family">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p id="bases-family-text" class="text-sm"></p>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-outline" data-hs-overlay="#bases-family"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancelar</button>
+                <button type="button" id="bases-family-confirm" class="btn btn-danger"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>Cambiar familia</button>
+            </div>
+        </div>
+    </div>
+</div>

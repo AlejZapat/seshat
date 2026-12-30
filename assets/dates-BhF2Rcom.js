@@ -1,0 +1,1 @@
+var e=864e5,t=e=>Date.parse(`${e.slice(0,10)}T00:00:00Z`),n=e=>new Date(e).toISOString().slice(0,10),r=(e=new Date)=>n(e.getTime()-e.getTimezoneOffset()*6e4),i=n=>t(n)/e,a=t=>n(t*e);function o(r,i){return n(t(r)+i*e)}function s(n,r){return Math.round((t(r)-t(n))/e)}export{a,t as c,i,o as n,n as o,s as r,r as s,e as t};

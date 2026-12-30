@@ -1,0 +1,50 @@
+<!--
+    Vista Verificación de un proyecto (vista `quality`, área Cronograma del
+    menú del proyecto): los criterios cuantitativos de la Lista de
+    Verificación del Cronograma (CA-P-007/F-001) en una revisión y un corte,
+    con las tareas, los hitos y las relaciones que cuentan en cada criterio.
+    Exige `pid` en la URL. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive
+    en src/views-init/projects/quality.js (la verificación, en
+    src/utilities/schedule-quality.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="quality-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></div>
+
+<div id="quality-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end gap-4 text-sm">
+        <div class="min-w-0 max-w-full">
+            <label for="quality-revision" class="field-label">Revisión</label>
+            <select id="quality-revision"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+        <div class="min-w-0 max-w-full">
+            <label for="quality-cut" class="field-label">Corte</label>
+            <select id="quality-cut"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+    </div>
+
+    <p id="quality-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+
+    <section class="space-y-3" aria-labelledby="quality-stats-title">
+        <h2 id="quality-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+        <div id="quality-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <section class="min-w-full space-y-3" aria-labelledby="quality-criteria-heading">
+        <h2 id="quality-criteria-heading" class="text-xl font-semibold text-foreground">Criterios cuantitativos (CA-P-007/F-001)</h2>
+        <div id="quality-table"></div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="quality-details-heading">
+        <h2 id="quality-details-heading" class="text-xl font-semibold text-foreground">Detalle</h2>
+        <p class="text-sm text-muted-foreground-2">Las tareas, los hitos y las relaciones que cuentan en cada criterio que no cumple o que se informa. Cada una abre el Diagrama de Gantt en su fila.</p>
+        <div id="quality-details" class="space-y-2 text-sm"></div>
+    </section>
+</div>
