@@ -1,0 +1,128 @@
+<!--
+    Vista «Aislación» de un proyecto de ingeniería de líneas (`?module=engineering&view=insulation&eid=EP0001`): niveles,
+    condiciones con sus distancias en aire, cadenas, número de aisladores, requisito mecánico, criterios de rayos y
+    resultados. Lo escriben los src/utilities/engineering-insulation-*.js; la lógica vive en
+    src/views-init/engineering/insulation.js. El título y el subtítulo los escribe la barra de vistas.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>.
+-->
+<nav id="engineering-menu" aria-label="Vistas del proyecto"
+     class="lg:sticky lg:-top-4 max-lg:[&_[id$=-note]]:sr-only z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="engineering-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="engineering-error" class="alert alert-danger mb-10" role="alert" hidden>
+    <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+    <div class="flex flex-col items-start gap-2">
+        <p id="engineering-error-text"></p>
+        <button type="button" id="engineering-retry" class="btn btn-outline"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Reintentar</button>
+    </div>
+</div>
+
+<div id="engineering-loading" class="flex min-h-96 items-center justify-center gap-3" aria-busy="true">
+    <span class="inline-block size-6 animate-spin motion-reduce:animate-none rounded-full border-3 border-current border-t-transparent text-primary-text" role="status" aria-label="Cargando"></span>
+    <p class="text-sm text-muted-foreground-1">Cargando la aislación…</p>
+</div>
+
+<p id="engineering-status" class="sr-only" aria-live="polite" role="status"></p>
+
+<div id="engineering-content" class="space-y-10" hidden>
+
+    <div id="engineering-issued" class="alert alert-info" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">info</span>
+        <p>Proyecto emitido: solo lectura.</p>
+    </div>
+
+    <div id="insulation-notice" class="alert alert-warning" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+        <p><span id="insulation-notice-text"></span> <a href="#" id="insulation-first" class="link inline-block"></a></p>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="insulation-levels-title">
+        <h2 id="insulation-levels-title" class="text-xl font-semibold text-foreground">Niveles de aislación</h2>
+        <p class="text-sm text-muted-foreground-2">Los de la norma para la tensión de la línea; el que ella no fija y el cálculo necesita, se pide.</p>
+        <div id="insulation-level-rows" class="panel divide-y divide-layer-line"></div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="insulation-air-title">
+        <h2 id="insulation-air-title" class="text-xl font-semibold text-foreground">Condiciones y distancias en aire</h2>
+        <p class="text-sm text-muted-foreground-2">Una condición es la contaminación y la altitud de una parte de la línea, según la Ruta. Las distancias son las mínimas entre el conductor y la estructura con la cadena desviada, y se comparan con la cadena: los herrajes no aíslan. Estructuras las comprueba con el viento.</p>
+        <div id="insulation-air-required" class="panel divide-y divide-layer-line"></div>
+        <div id="insulation-conditions" class="@container space-y-3"></div>
+        <div id="insulation-air-optional-block" class="space-y-3" hidden>
+            <button type="button" id="insulation-air-toggle" class="hs-collapse-toggle btn btn-outline" data-hs-collapse="#insulation-air-collapse" aria-expanded="false" aria-controls="insulation-air-collapse">
+                Distancias de un estudio, opcional<span class="material-symbols-outlined hs-collapse-open:rotate-180" aria-hidden="true">expand_more</span>
+            </button>
+            <div id="insulation-air-collapse" class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300 motion-reduce:transition-none" aria-labelledby="insulation-air-toggle">
+                <div id="insulation-air-optional" class="panel divide-y divide-layer-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="insulation-strings-title">
+        <h2 id="insulation-strings-title" tabindex="-1" class="text-xl font-semibold text-foreground">Cadenas de aisladores</h2>
+        <p class="text-sm text-muted-foreground-2">Una por función, para toda la línea. Con la condición cambia cuántos aisladores lleva.</p>
+        <div id="insulation-string-rows" class="panel divide-y divide-layer-line"></div>
+        <div id="insulation-add-host"></div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="insulation-count-title">
+        <h2 id="insulation-count-title" class="text-xl font-semibold text-foreground">Número de aisladores</h2>
+        <p class="text-sm text-muted-foreground-2">En cada condición la cadena lleva el mayor de los dos números: el que pide la fuga y el que pide la distancia en aire.</p>
+        <div id="insulation-count" class="@container"></div>
+        <div id="insulation-creepage-optional-block" class="space-y-3" hidden>
+            <button type="button" id="insulation-creepage-toggle" class="hs-collapse-toggle btn btn-outline" data-hs-collapse="#insulation-creepage-collapse" aria-expanded="false" aria-controls="insulation-creepage-collapse">
+                Ajuste de la fuga por altitud, opcional<span class="material-symbols-outlined hs-collapse-open:rotate-180" aria-hidden="true">expand_more</span>
+            </button>
+            <div id="insulation-creepage-collapse" class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300 motion-reduce:transition-none" aria-labelledby="insulation-creepage-toggle">
+                <div id="insulation-creepage-optional" class="panel divide-y divide-layer-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="insulation-mechanical-title">
+        <h2 id="insulation-mechanical-title" class="text-xl font-semibold text-foreground">Requisito mecánico</h2>
+        <div id="insulation-mechanical-rows" class="panel divide-y divide-layer-line"></div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="insulation-lightning-title">
+        <h2 id="insulation-lightning-title" class="text-xl font-semibold text-foreground">Criterios de rayos</h2>
+        <p class="text-sm text-muted-foreground-2">Con ellos, Estructuras ubica el cable de guardia y calcula la resistencia de puesta a tierra.</p>
+        <div id="insulation-lightning-rows" class="panel divide-y divide-layer-line"></div>
+    </section>
+
+    <section id="insulation-results" class="space-y-6" aria-labelledby="insulation-results-title" hidden>
+        <h2 id="insulation-results-title" class="text-xl font-semibold text-foreground">Resultados</h2>
+        <div id="insulation-results-body" class="@container space-y-6"></div>
+    </section>
+
+    <div class="flex justify-end">
+        <a id="insulation-continue" class="btn btn-primary" hidden><span id="insulation-continue-text"></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+        <p id="insulation-complete" class="text-sm text-muted-foreground-1" hidden></p>
+    </div>
+
+</div>
+
+<!-- Diálogo: confirmar que se quita el aislador propio de una condición -->
+<div id="insulation-delete"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="insulation-delete-label">
+    <div class="dialog-sm">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h2 id="insulation-delete-label" class="dialog-title">¿Quitar el aislador propio?</h2>
+                <button type="button" class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#insulation-delete">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p class="text-sm"><span id="insulation-delete-name"></span> vuelve a la cadena de toda la línea.</p>
+                <p id="insulation-delete-error" class="field-error mt-2" role="alert" hidden></p>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-outline" data-hs-overlay="#insulation-delete"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancelar</button>
+                <button type="button" id="insulation-delete-confirm" class="btn btn-danger"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Quitar</button>
+            </div>
+        </div>
+    </div>
+</div>

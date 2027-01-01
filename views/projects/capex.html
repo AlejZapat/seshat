@@ -1,0 +1,68 @@
+<!--
+    Vista Distribución del CAPEX de un proyecto (vista `capex`, área Costos del
+    menú del proyecto): el CAPEX asignado a cada Cuenta de Control y su costo
+    planeado, desde la línea base de una revisión del cronograma, con la
+    Contingencia y la Reserva de Gestión del Registro de Tendencias y
+    Contingencia (CA-P-013/F-002).
+    Exige `pid` en la URL. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive
+    en src/views-init/projects/capex.js (las reglas, en
+    src/utilities/capex-distribution.js; el encabezado y el menú, en
+    src/utilities/project-header.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<div id="capex-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></div>
+
+<div id="capex-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end gap-4 text-sm">
+        <div>
+            <label for="capex-revision" class="field-label">Revisión</label>
+            <select id="capex-revision"
+                    class="field w-auto max-w-full pe-9"></select>
+        </div>
+    </div>
+
+    <p id="capex-note" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+
+    <section class="space-y-3" aria-labelledby="capex-stats-title">
+        <h2 id="capex-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+        <div id="capex-stats" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+    </section>
+
+    <div id="capex-warnings-box" class="alert alert-warning" role="status" hidden>
+        <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+        <ul id="capex-warnings" class="space-y-1"></ul>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-x-4 gap-y-10">
+        <section class="lg:col-span-2 min-w-0 space-y-3" aria-labelledby="capex-accounts-heading">
+            <h2 id="capex-accounts-heading" class="text-xl font-semibold text-foreground">CAPEX por Cuenta de Control</h2>
+            <div id="capex-accounts"></div>
+        </section>
+
+        <section class="space-y-3" aria-labelledby="capex-reserves-heading">
+            <h2 id="capex-reserves-heading" class="text-xl font-semibold text-foreground">Contingencia y Reserva de Gestión</h2>
+            <div id="capex-funds" class="text-sm"></div>
+        </section>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="capex-curve-heading">
+        <h2 id="capex-curve-heading" class="text-xl font-semibold text-foreground">Costo planeado</h2>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <div class="flex items-center gap-x-2 text-sm">
+                <label for="capex-account" class="font-medium">Cuenta de Control</label>
+                <select id="capex-account"
+                        class="field w-auto max-w-full pe-9"></select>
+            </div>
+        </div>
+        <p id="capex-curve-note" class="text-sm text-muted-foreground-2"></p>
+        <figure class="panel p-4">
+            <div id="capex-curve"></div>
+        </figure>
+        <div id="capex-periods"></div>
+    </section>
+</div>

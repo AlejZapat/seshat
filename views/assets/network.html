@@ -1,0 +1,122 @@
+<!--
+    Vista Red del módulo Activos (vista `network`). La línea se elige en la lista de `#header-area`, con la ayuda de la
+    vista a su derecha (`mountNetworkHeader()`, en src/utilities/assets-view.js), o en el mapa. No lleva barra de
+    vistas: su encabezado es el panel con los datos de la línea elegida, y su `h1` es solo para el lector de pantalla, porque
+    el menú ya dice «Red» (excepción pedida por el usuario: decisions/assets.md, "Vista Red (31-12)"); después van el mapa con las líneas
+    y subestaciones y la tabla de sus estructuras, con su progresiva y su vano adelante, calculados desde las
+    coordenadas, con el botón que descarga en Excel las torres de todas las líneas, y el botón «Ver torre» de cada una, que abre el modal con la torre instalada en 3D Solid, solo de
+    lectura (al final de este archivo).
+    Con el área de contenido ancha son dos columnas: a la izquierda el panel y debajo el mapa, y a la derecha la tabla,
+    de arriba abajo. La tabla toma al menos 44rem, que es lo que miden sus columnas, y la izquierda el resto, hasta que
+    los 3/5 del ancho superan ese mínimo. Con una intermedia (`@2xl/content`), los datos, en lista, y el mapa
+    van arriba, lado a lado, y la tabla llena el resto del alto. Con una angosta, van apilados. El mapa llena lo que deja el panel, con
+    un mínimo. El criterio es el ancho del contenido (`@5xl/content`) y no el de la ventana, porque abrir la barra secundaria lo
+    cambia.
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head>
+    ni <body>, y sin <script>: la lógica vive en
+    src/views-init/assets/network.js (los datos, en
+    src/utilities/network-repository.js; el cálculo, en
+    src/utilities/network-geometry.js).
+-->
+<div class="flex min-h-full flex-col">
+    <div id="network-error" hidden>
+        <div class="alert alert-danger mt-4" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <div id="network-error-text"></div>
+        </div>
+    </div>
+
+    <div id="network-view" class="grid flex-1 gap-4 @2xl/content:grid-cols-[15rem_minmax(0,1fr)] @2xl/content:grid-rows-[auto_minmax(20rem,1fr)] @5xl/content:grid-cols-[minmax(0,2fr)_minmax(44rem,3fr)] @5xl/content:grid-rows-[auto_1fr]" hidden>
+        <!-- El cambio de línea se anuncia al lector de pantalla -->
+        <p id="network-announcement" class="sr-only" aria-live="polite"></p>
+
+        <!-- Datos de la línea elegida -->
+        <header class="@container panel min-w-0 p-4" data-ui-check-ignore="h1: el usuario pidió quitar el título visible">
+            <!-- ui-check-ignore titulo: solo para el lector de pantalla, a pedido del usuario -->
+            <h1 class="sr-only">Red</h1>
+            <dl id="network-facts" aria-label="Datos de la línea" class="flex flex-wrap gap-x-10 gap-y-3 @2xl/content:@max-5xl/content:h-full @2xl/content:@max-5xl/content:flex-col @2xl/content:@max-5xl/content:flex-nowrap @2xl/content:@max-5xl/content:gap-0 @2xl/content:@max-5xl/content:divide-y @2xl/content:@max-5xl/content:divide-layer-line @5xl/content:grid @5xl/content:grid-cols-[repeat(2,auto)] @5xl/content:justify-between @5xl/content:gap-x-3 @5xl/content:gap-y-2 @5xl/content:@[17rem]:grid-cols-[repeat(3,auto)] @5xl/content:@xs:grid-cols-[repeat(4,auto)]"></dl>
+        </header>
+
+        <!-- Mapa: trazado de las líneas, subestaciones y, de la línea elegida, sus estructuras -->
+        <section class="min-w-0 @5xl/content:relative @5xl/content:min-h-80" aria-labelledby="network-map-title">
+            <h2 id="network-map-title" class="sr-only">Mapa</h2>
+            <figure class="panel flex flex-col p-4 @5xl/content:absolute @5xl/content:inset-0">
+                <div class="relative h-[clamp(18rem,calc(100dvh-33rem),28rem)] overflow-hidden rounded-lg @2xl/content:h-[clamp(13rem,min(40dvh,100dvh-30.5rem),28rem)] @5xl/content:h-auto @5xl/content:flex-1">
+                    <div id="network-map" class="absolute inset-0" role="region" aria-label="Mapa de la red"></div>
+                </div>
+            </figure>
+        </section>
+
+        <!-- Estructuras de la línea elegida -->
+        <section class="flex min-w-0 flex-col gap-2 @2xl/content:col-span-2 @5xl/content:col-start-2 @5xl/content:col-end-3 @5xl/content:row-start-1 @5xl/content:row-span-2" aria-labelledby="network-structures-title">
+            <h2 id="network-structures-title" class="sr-only">Estructuras</h2>
+            <!-- La descarga es de toda la red, no de la línea elegida: lo dice el texto que la acompaña -->
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <p id="network-download-note" class="text-sm text-muted-foreground-1" aria-live="polite">De todas las líneas, en Excel</p>
+                <button type="button" id="network-download" class="btn btn-outline btn-sm" aria-describedby="network-download-note">
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>Descargar todas las torres
+                </button>
+            </div>
+            <div class="@2xl/content:relative @2xl/content:min-h-0 @2xl/content:flex-1">
+                <div id="network-structures" class="@2xl/content:absolute @2xl/content:inset-0"></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Preline — Ver torre: la torre instalada en una estructura, en 3D Solid, solo de lectura -->
+<div id="tower-modal"
+     class="hs-overlay hs-overlay-open:opacity-100 hs-overlay-open:duration-500 hidden size-full fixed top-0 inset-s-0 z-80 opacity-0 overflow-x-hidden transition-all overflow-y-auto pointer-events-none"
+     role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="tower-modal-title">
+    <div class="dialog-xl max-sm:m-0">
+        <div class="dialog max-h-[calc(100dvh-1.5rem)] sm:has-[#tower-viewport:not([hidden])]:h-[calc(100dvh-1.5rem)] max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none">
+
+            <div class="dialog-header">
+                <h2 id="tower-modal-title" class="dialog-title"><span id="tower-modal-line"></span> Torre <span id="tower-modal-number"
+                        class="badge ms-1 rounded-sm border-2 border-(--st-protection-black) bg-(--st-protection-yellow) px-2 py-0.5 text-sm font-bold text-(--st-protection-black) tabular-nums select-text"></span></h2>
+                <button type="button"
+                        class="btn btn-ghost btn-icon text-muted-foreground-1 hover:text-foreground"
+                        aria-label="Cerrar" title="Cerrar" data-hs-overlay="#tower-modal">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <div class="dialog-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto text-sm">
+
+                <!-- Ficha de la instalación, solo de lectura: cerrada al abrir para dejar el alto al dibujo; los avisos
+                     se cuentan en el botón -->
+                <div id="tower-info-panel" class="hs-accordion-group panel shrink-0 overflow-hidden" hidden>
+                    <div class="hs-accordion" id="tower-info">
+                        <button type="button" class="hs-accordion-toggle flex w-full items-center gap-x-3 px-4 py-3 text-start font-medium text-foreground hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus" aria-expanded="false" aria-controls="tower-info-content">
+                            Información de la torre
+                            <span id="tower-flags" class="badge badge-sm badge-warning" hidden>
+                                <span class="material-symbols-outlined" aria-hidden="true">warning</span><span id="tower-flags-text"></span>
+                            </span>
+                            <span class="material-symbols-outlined ms-auto shrink-0 text-muted-foreground-1 transition-transform hs-accordion-active:rotate-180" aria-hidden="true">expand_more</span>
+                        </button>
+                        <div id="tower-info-content" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" role="region" aria-labelledby="tower-info">
+                            <dl id="tower-facts" class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 pt-3 pb-4 sm:grid-cols-4"></dl>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="tower-status" class="text-muted-foreground-1" role="status" hidden></p>
+
+                <!-- Zoom y ayuda del visor. `tabindex="0"`: Safari no enfoca un botón al tocarlo, y sin foco el tooltip
+                     no se cierra al tocar otra parte -->
+                <div id="tower-toolbar" class="flex shrink-0 items-center justify-end gap-1" hidden>
+                    <div id="tower-controls"></div>
+                    <div class="hs-tooltip inline-block [--placement:bottom-end]">
+                        <!-- ui-check-ignore nombre: un `title` nativo mostraría un segundo tooltip sobre el de Preline -->
+                        <button type="button" class="hs-tooltip-toggle btn btn-ghost btn-icon btn-sm" tabindex="0" aria-label="Ayuda del visor" aria-describedby="tower-hint" data-ui-check-ignore="nombre: sin title, tiene tooltip">
+                            <span class="material-symbols-outlined" aria-hidden="true">help</span>
+                            <span id="tower-hint" class="hs-tooltip-content hidden hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity absolute invisible z-10 w-64 whitespace-normal rounded-md border border-tooltip-line bg-tooltip px-3 py-2 text-start text-xs font-normal text-tooltip-foreground shadow-2xs" role="tooltip">Arrastra para girar; la rueda del ratón acerca y aleja. En una pantalla táctil, desliza en horizontal para girar y usa los botones para acercar y alejar. Con el teclado: flechas para girar e inclinar, + y − para el zoom, Inicio o 0 restablecen la vista.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tower-viewport" class="min-h-72 flex-1 select-none overflow-auto rounded-card border border-border p-2" role="region" aria-label="Torre en 3D" hidden></div>
+            </div>
+        </div>
+    </div>
+</div>

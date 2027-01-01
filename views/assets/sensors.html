@@ -1,0 +1,108 @@
+<!--
+    Vista Sensores de la iniciativa Hielo y tensión del módulo Activos (vista `sensors`; decisions/assets.md,
+    "Sensores: lecturas y episodios de carga"; RPTD17-5.21). Muestra lo que miden los sensores del cable, los
+    episodios en que el cable se cargó con frío y lo que decía el modelo de amenaza en esas horas. Las lecturas se
+    cargan desde un archivo de historia y quedan en el navegador. Encima de todo, la barra de niveles de su
+    iniciativa (`ICE_TENSION_MENU`).
+    Fragmento inyectado en #content-area por ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica
+    vive en src/views-init/assets/sensors.js (las reglas, en src/utilities/sensor-load.js; lo guardado, en
+    src/utilities/sensor-repository.js).
+-->
+<nav id="initiative-menu" aria-label="Vistas de la iniciativa por nivel" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line"></nav>
+
+<div id="sensors-error" class="alert alert-danger" role="alert" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    <div id="sensors-error-text"></div>
+</div>
+
+<div id="sensors-view" class="space-y-10" hidden>
+
+    <!-- Qué se mira: el sensor, el período y el día en que empieza. A la derecha, la carga del archivo de historia -->
+    <form id="sensors-form" class="panel p-5 flex flex-col gap-3" novalidate>
+        <div class="flex flex-wrap items-end gap-4 text-sm">
+            <div class="min-w-0 max-w-full">
+                <label for="sensors-sensor" class="field-label">Sensor</label>
+                <select id="sensors-sensor" class="field w-auto max-w-full pe-9"></select>
+            </div>
+            <div class="min-w-0 max-w-full">
+                <label for="sensors-span" class="field-label">Período</label>
+                <select id="sensors-span" class="field w-auto max-w-full pe-9"></select>
+            </div>
+            <div>
+                <label for="sensors-date" class="field-label">Desde el día</label>
+                <input id="sensors-date" type="date" class="field w-auto">
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="sensors-previous" type="button" class="btn btn-outline btn-icon" title="Período anterior" aria-label="Período anterior">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                </button>
+                <button id="sensors-next" type="button" class="btn btn-outline btn-icon" title="Período siguiente" aria-label="Período siguiente">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </button>
+            </div>
+            <div class="ms-auto flex items-center">
+                <button id="sensors-load" type="button" class="btn btn-outline"
+                        title="Lee un archivo de historia de los sensores y reemplaza las lecturas guardadas de cada sensor que trae">
+                    <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+                    Cargar historia
+                </button>
+            </div>
+        </div>
+        <p id="sensors-coverage" class="text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <input type="file" id="sensors-file" accept=".json,application/json" hidden aria-label="Archivo de historia de los sensores">
+    </form>
+
+    <div id="sensors-empty" class="panel flex flex-col items-center border-dashed p-10 text-center" hidden>
+        <span class="inline-flex size-12 items-center justify-center rounded-full bg-surface text-muted-foreground-1">
+            <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+        </span>
+        <p id="sensors-empty-title" class="mt-4 font-medium text-foreground">Este sensor no tiene lecturas guardadas</p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground-2">Las lecturas son datos de la empresa y no viajan con el código: usa Cargar historia con el archivo exportado del sistema de monitoreo.</p>
+    </div>
+
+    <div id="sensors-result" class="space-y-10" hidden>
+        <section class="space-y-3" aria-labelledby="sensors-stats-title">
+            <h2 id="sensors-stats-title" class="text-xl font-semibold text-foreground">Indicadores</h2>
+            <div id="sensors-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- Episodios de carga de toda la historia del sensor. Elegir uno lo muestra en los gráficos -->
+        <section class="space-y-3" aria-labelledby="sensors-episodes-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="sensors-episodes-heading" class="text-xl font-semibold text-foreground">Episodios de carga</h2>
+                <button id="sensors-model" type="button" class="btn btn-outline" hidden
+                        title="Consulta el archivo de pronósticos del IFS y corre el modelo de amenaza en las horas de cada episodio">
+                    <span class="material-symbols-outlined" aria-hidden="true">cloud_download</span>
+                    Consultar el modelo
+                </button>
+            </div>
+            <p id="sensors-episodes-note" class="text-sm text-muted-foreground-2"></p>
+            <div id="sensors-episodes-table" hidden></div>
+        </section>
+
+        <!-- Lecturas del período: inclinación, temperaturas y humedad, con los episodios sombreados -->
+        <section class="space-y-3" aria-labelledby="sensors-readings-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="sensors-readings-heading" class="text-xl font-semibold text-foreground">Lecturas</h2>
+                <button id="sensors-forecast" type="button" class="btn btn-outline"
+                        title="Agrega a los gráficos la temperatura y la humedad del archivo de pronósticos del IFS para la torre">
+                    <span class="material-symbols-outlined" aria-hidden="true">cloud_download</span>
+                    Comparar con el pronóstico
+                </button>
+            </div>
+            <p id="sensors-readings-note" class="text-sm text-muted-foreground-2"></p>
+            <figure class="panel p-4">
+                <div id="sensors-chart-inclination"></div>
+                <figcaption class="mt-2 text-xs text-muted-foreground-1">Inclinación del cable (°)</figcaption>
+            </figure>
+            <figure class="panel p-4">
+                <div id="sensors-chart-temperature"></div>
+                <figcaption class="mt-2 text-xs text-muted-foreground-1">Temperatura (°C)</figcaption>
+            </figure>
+            <figure class="panel p-4">
+                <div id="sensors-chart-humidity"></div>
+                <figcaption class="mt-2 text-xs text-muted-foreground-1">Humedad relativa (%)</figcaption>
+            </figure>
+        </section>
+    </div>
+</div>

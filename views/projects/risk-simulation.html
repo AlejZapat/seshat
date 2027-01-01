@@ -1,0 +1,80 @@
+<!--
+    Vista Simulación de Monte Carlo de un proyecto (vista `risk-simulation`,
+    área Riesgos › Análisis del menú del proyecto): la simulación integrada de
+    costo y plazo sobre el cronograma (CA-P-007 y CA-P-013; AACE 57R-09), con
+    los Riesgos significativos del Registro, sus resultados y los análisis
+    guardados. Exige `pid` en la URL. Fragmento inyectado en #content-area por
+    ViewLoader — sin <html>, <head> ni <body>, y sin <script>: la lógica vive
+    en src/views-init/projects/risk-simulation.js (las reglas, en
+    src/utilities/risk-analysis.js; la simulación, en
+    framework/modules/schedule/simulation.js).
+-->
+<nav id="project-menu" aria-label="Vistas del proyecto" class="sticky -top-4 z-30 -mx-4 -mt-4 mb-4 flex flex-wrap items-center gap-1 px-4 py-2 bg-navbar border-b border-navbar-line" hidden></nav>
+
+<div id="project-not-found" class="panel border-dashed p-10 text-center" hidden></div>
+
+<p id="risk-simulation-empty" class="panel border-dashed p-10 text-center text-sm text-muted-foreground-2" hidden></p>
+
+<div id="risk-simulation-view" hidden class="space-y-10">
+
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <p id="risk-simulation-note" class="max-w-4xl text-sm text-muted-foreground-1" aria-live="polite"></p>
+        <form id="risk-simulation-saved" class="flex flex-wrap items-end gap-3" autocomplete="off"></form>
+    </div>
+
+    <section class="space-y-3" aria-labelledby="risk-simulation-setup-heading">
+        <h2 id="risk-simulation-setup-heading" class="text-xl font-semibold text-foreground">Simulación</h2>
+        <p id="risk-simulation-setup-note" class="text-sm text-muted-foreground-2"></p>
+        <div class="panel space-y-4 p-5">
+            <form id="risk-simulation-form" class="flex flex-wrap items-end gap-3" autocomplete="off"></form>
+            <div id="risk-simulation-progress" aria-live="polite" hidden></div>
+            <div id="risk-simulation-warnings" class="border-t border-border pt-4 text-sm" hidden></div>
+        </div>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="risk-simulation-inputs-heading">
+        <h2 id="risk-simulation-inputs-heading" class="text-xl font-semibold text-foreground">Riesgos de la simulación</h2>
+        <p id="risk-simulation-inputs-note" class="text-sm text-muted-foreground-2"></p>
+        <div id="risk-simulation-inputs"></div>
+        <div id="risk-simulation-excluded"></div>
+    </section>
+
+    <section id="risk-simulation-results" class="space-y-6" aria-labelledby="risk-simulation-results-title" hidden>
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="risk-simulation-results-title" class="text-xl font-semibold text-foreground">Resultados</h2>
+                <div id="risk-simulation-results-actions" class="flex flex-wrap gap-2"></div>
+            </div>
+            <p id="risk-simulation-results-note" class="text-sm text-muted-foreground-2"></p>
+            <div id="risk-simulation-stats" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4"></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-x-4 gap-y-6 2xl:grid-cols-2">
+            <section class="min-w-0 space-y-3" aria-labelledby="risk-simulation-term-heading">
+                <h3 id="risk-simulation-term-heading" class="text-lg font-medium text-foreground"></h3>
+                <figure id="risk-simulation-term-chart" class="panel p-4"></figure>
+                <div id="risk-simulation-term-table"></div>
+            </section>
+            <section class="min-w-0 space-y-3" aria-labelledby="risk-simulation-cost-heading">
+                <h3 id="risk-simulation-cost-heading" class="text-lg font-medium text-foreground">Costo: distribución</h3>
+                <figure id="risk-simulation-cost-chart" class="panel p-4"></figure>
+                <div id="risk-simulation-cost-table"></div>
+            </section>
+        </div>
+
+        <div class="grid grid-cols-1 gap-x-4 gap-y-6 2xl:grid-cols-2">
+            <section class="min-w-0 space-y-3" aria-labelledby="risk-simulation-scatter-heading">
+                <h3 id="risk-simulation-scatter-heading" class="text-lg font-medium text-foreground">Costo y plazo juntos</h3>
+                <p id="risk-simulation-scatter-note" class="text-sm text-muted-foreground-2"></p>
+                <figure class="panel p-4">
+                    <div id="risk-simulation-scatter"></div>
+                </figure>
+            </section>
+            <section class="min-w-0 space-y-3" aria-labelledby="risk-simulation-critical-heading">
+                <h3 id="risk-simulation-critical-heading" class="text-lg font-medium text-foreground">Índice de criticidad</h3>
+                <p class="text-sm text-muted-foreground-2">Porcentaje de las iteraciones en que cada tarea estuvo en el camino que determina el término, sin las fechas límite (57R-09): muestra las rutas cercanas al Camino Crítico (CA-P-007).</p>
+                <div id="risk-simulation-critical"></div>
+            </section>
+        </div>
+    </section>
+</div>
